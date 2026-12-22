@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Goofy Goobers",
+    "slug": "goofy-goobers",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.youonlyfishonce.goofygoobers"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.youonlyfishonce.goofygoobers"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-sqlite",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Goofy Goobers uses the camera to scan a goober's code and vouch for their objective.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-font"
+    ],
+    "scheme": "goofygoobers"
+  }
+}

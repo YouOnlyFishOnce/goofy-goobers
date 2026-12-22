@@ -1,0 +1,225 @@
+import { supabase } from './supabase';
+import type {
+  Attempt,
+  AttemptWithDetails,
+  Category,
+  CompletionResult,
+  FriendRow,
+  Friendship,
+  Objective,
+  ObjectivePref,
+  Profile,
+  ProfileStats,
+  PublicAttempt,
+  ScoringConfig,
+} from './types';
+
+type Result<T> = { data: T | null; error: { message: string } | null };
+
+function unwrap<T>({ data, error }: Result<T>): T {
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+const ATTEMPT_DETAILS = `
+  *,
+  objective:objectives (*, category_info:categories (*)),
+  doer:profiles!attempts_user_id_fkey (id, username, display_name, avatar_emoji),
+  scanner:profiles!attempts_scanner_id_fkey (id, username, display_name, avatar_emoji)
+`;
+
+// Profiles
+
+export async function getProfile(id: string) {
+  return unwrap<Profile>(await supabase.from('profiles').select('*').eq('id', id).single());
+}
+
+export async function updateProfile(id: string, patch: Partial<Pick<Profile, 'display_name' | 'username' | 'avatar_emoji'>>) {
+  return unwrap<Profile>(await supabase.from('profiles').update(patch).eq('id', id).select('*').single());
+}
+
+export async function getStats(userId: string) {
+  const rows = unwrap<ProfileStats[]>(await supabase.rpc('get_profile_stats', { p_user: userId }));
+  return rows[0];
+}
+
+// Objectives and preferences
+
+export async function listCategories() {
+  return unwrap<Category[]>(await supabase.from('categories').select('*').order('sort_order'));
+}
+
+export async function listObjectives() {
+  return unwrap<Objective[]>(await supabase.from('objectives').select('*').order('created_at', { ascending: false }));
+}
+
+export async function getObjective(id: string) {
+  return unwrap<Objective>(await supabase.from('objectives').select('*').eq('id', id).single());
+}
+
+export type Preferences = {
+  objectives: Record<string, ObjectivePref>;
+  categories: string[];
+};
+
+export async function getPreferences(): Promise<Preferences> {
+  const [objectivePrefs, categoryPrefs] = await Promise.all([
+    supabase.from('objective_preferences').select('objective_id, preference'),
+    supabase.from('category_preferences').select('category'),
+  ]);
+  const objectives: Record<string, ObjectivePref> = {};
+  for (const row of unwrap<{ objective_id: string; preference: ObjectivePref }[]>(objectivePrefs)) {
+    objectives[row.objective_id] = row.preference;
+  }
+  return {
+    objectives,
+    categories: unwrap<{ category: string }[]>(categoryPrefs).map((row) => row.category),
+  };
+}
+
+export async function setObjectivePreference(userId: string, objectiveId: string, preference: ObjectivePref | null) {
+  if (preference === null) {
+    unwrap(await supabase.from('objective_preferences').delete().eq('user_id', userId).eq('objective_id', objectiveId));
+  } else {
+    unwrap(
+      await supabase
+        .from('objective_preferences')
+        .upsert({ user_id: userId, objective_id: objectiveId, preference }),
+    );
+  }
+}
+
+export async function setCategoryPreference(userId: string, category: string, preferred: boolean) {
+  if (preferred) {
+    unwrap(await supabase.from('category_preferences').upsert({ user_id: userId, category }));
+  } else {
+    unwrap(await supabase.from('category_preferences').delete().eq('user_id', userId).eq('category', category));
+  }
+}
+
+// Attempts (doer side)
+
+export async function startObjective(objectiveId: string) {
+  return unwrap<Attempt>(await supabase.rpc('start_objective', { p_objective_id: objectiveId }));
+}
+
+export async function getCurrentAttempt(userId: string) {
+  return unwrap<AttemptWithDetails | null>(
+    await supabase
+      .from('attempts')
+      .select(ATTEMPT_DETAILS)
+      .eq('user_id', userId)
+      .eq('status', 'in_progress')
+      .maybeSingle(),
+  );
+}
+
+export async function getAttempt(id: string) {
+  return unwrap<AttemptWithDetails>(await supabase.from('attempts').select(ATTEMPT_DETAILS).eq('id', id).single());
+}
+
+export async function getAttemptQr(attemptId: string) {
+  const rows = unwrap<{ token: string; expires_at: string }[]>(
+    await supabase.rpc('get_attempt_qr', { p_attempt_id: attemptId }),
+  );
+  return rows[0];
+}
+
+export async function setAttemptTogether(attemptId: string, together: boolean) {
+  return unwrap<Attempt>(await supabase.rpc('set_attempt_together', { p_attempt_id: attemptId, p_together: together }));
+}
+
+export async function abandonAttempt(attemptId: string) {
+  return unwrap<Attempt>(await supabase.rpc('abandon_attempt', { p_attempt_id: attemptId }));
+}
+
+// Scanning
+
+export async function getPublicAttempt(token: string) {
+  const rows = unwrap<PublicAttempt[]>(await supabase.rpc('get_attempt_public', { p_token: token }));
+  return rows[0] ?? null;
+}
+
+export async function completeAsGoober(token: string, together: boolean) {
+  return unwrap<CompletionResult>(
+    await supabase.rpc('complete_attempt_as_goober', { p_token: token, p_together: together }),
+  );
+}
+
+export async function completeAsGuest(token: string) {
+  return unwrap<CompletionResult>(await supabase.rpc('complete_attempt_as_guest', { p_token: token }));
+}
+
+// Feed and history
+
+export async function getFeed(limit = 50) {
+  return unwrap<AttemptWithDetails[]>(
+    await supabase
+      .from('attempts')
+      .select(ATTEMPT_DETAILS)
+      .neq('status', 'abandoned')
+      .order('last_activity_at', { ascending: false })
+      .limit(limit),
+  );
+}
+
+export async function getHistory(userId: string) {
+  return unwrap<AttemptWithDetails[]>(
+    await supabase
+      .from('attempts')
+      .select(ATTEMPT_DETAILS)
+      .or(`user_id.eq.${userId},scanner_id.eq.${userId}`)
+      .neq('status', 'in_progress')
+      .order('last_activity_at', { ascending: false })
+      .limit(200),
+  );
+}
+
+// Friends
+
+export async function getFriends() {
+  return unwrap<FriendRow[]>(await supabase.rpc('get_friends'));
+}
+
+export async function getFriendship(me: string, other: string) {
+  const [low, high] = me < other ? [me, other] : [other, me];
+  return unwrap<Friendship | null>(
+    await supabase.from('friendships').select('*').eq('user_low', low).eq('user_high', high).maybeSingle(),
+  );
+}
+
+export async function sendFriendRequest(userId: string) {
+  return unwrap<Friendship>(await supabase.rpc('send_friend_request', { p_user: userId }));
+}
+
+export async function respondFriendRequest(userId: string, accept: boolean) {
+  return unwrap<Friendship>(await supabase.rpc('respond_friend_request', { p_user: userId, p_accept: accept }));
+}
+
+export async function removeFriend(userId: string) {
+  unwrap(await supabase.rpc('remove_friend', { p_user: userId }));
+}
+
+// Admin
+
+export type ObjectiveInput = Pick<Objective, 'title' | 'description' | 'category' | 'base_points' | 'is_active'>;
+
+export async function createObjective(input: ObjectiveInput) {
+  return unwrap<Objective>(await supabase.from('objectives').insert(input).select('*').single());
+}
+
+export async function updateObjective(id: string, input: Partial<ObjectiveInput>) {
+  return unwrap<Objective>(await supabase.from('objectives').update(input).eq('id', id).select('*').single());
+}
+
+export async function deleteObjective(id: string) {
+  unwrap(await supabase.from('objectives').delete().eq('id', id));
+}
+
+export async function getScoringConfig() {
+  return unwrap<ScoringConfig>(await supabase.from('scoring_config').select('*').single());
+}
+
+export async function updateScoringConfig(patch: Partial<ScoringConfig>) {
+  return unwrap<ScoringConfig>(await supabase.from('scoring_config').update(patch).eq('id', true).select('*').single());
+}
