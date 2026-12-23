@@ -175,6 +175,23 @@ export async function getHistory(userId: string) {
   );
 }
 
+/** Latest completion of an objective by each accepted friend, newest first. */
+export async function getFriendCompletions(objectiveId: string) {
+  const friendIds = (await getFriends()).filter((f) => f.status === 'accepted').map((f) => f.user_id);
+  if (!friendIds.length) return [];
+  const rows = unwrap<AttemptWithDetails[]>(
+    await supabase
+      .from('attempts')
+      .select(ATTEMPT_DETAILS)
+      .eq('objective_id', objectiveId)
+      .eq('status', 'completed')
+      .in('user_id', friendIds)
+      .order('completed_at', { ascending: false }),
+  );
+  const seen = new Set<string>();
+  return rows.filter((a) => !seen.has(a.user_id) && seen.add(a.user_id));
+}
+
 // Friends
 
 export async function getFriends() {

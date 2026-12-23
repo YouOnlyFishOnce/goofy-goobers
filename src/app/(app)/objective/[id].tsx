@@ -3,10 +3,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { FriendCollage } from '@/components/FriendCollage';
 import { PointsBreakdown } from '@/components/PointsBreakdown';
 import { Button, Card, ErrorText, Loading, Meta } from '@/components/ui';
 import {
   getCurrentAttempt,
+  getFriendCompletions,
   getObjective,
   getPreferences,
   getScoringConfig,
@@ -23,12 +25,13 @@ export default function ObjectiveDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { userId } = useMe();
   const { data, error, loading, setData } = useLoad(async () => {
-    const [objective, categories, preferences, current, config] = await Promise.all([
+    const [objective, categories, preferences, current, config, friendCompletions] = await Promise.all([
       getObjective(id),
       listCategories(),
       getPreferences(),
       getCurrentAttempt(userId),
       getScoringConfig(),
+      getFriendCompletions(id),
     ]);
     return {
       objective,
@@ -36,6 +39,7 @@ export default function ObjectiveDetail() {
       preference: preferences.objectives[id] as ObjectivePref | undefined,
       current,
       config,
+      friendCompletions,
     };
   }, [id, userId]);
   const [busy, setBusy] = useState(false);
@@ -44,7 +48,7 @@ export default function ObjectiveDetail() {
   if (loading) return <Loading />;
   if (!data) return <ErrorText message={error} />;
 
-  const { objective, category, preference, current, config } = data;
+  const { objective, category, preference, current, config, friendCompletions } = data;
   const busyElsewhere = current && current.objective_id !== objective.id;
 
   const start = async () => {
@@ -115,6 +119,13 @@ export default function ObjectiveDetail() {
       ) : (
         <Button title="Start objective" onPress={start} loading={busy} disabled={!objective.is_active} />
       )}
+
+      <View style={styles.friends}>
+        <Text style={styles.friendsTitle}>
+          Done by friends -{friendCompletions.length ? ` ${friendCompletions.length}` : ''}
+        </Text>
+        <FriendCollage completions={friendCompletions} objectiveTitle={objective.title} />
+      </View>
     </ScrollView>
   );
 }
@@ -163,6 +174,8 @@ const styles = StyleSheet.create({
   title: { ...fonts.display, fontSize: 52, lineHeight: 58, textTransform: 'lowercase' },
   description: { fontSize: 17, lineHeight: 24, color: colors.ink },
   card: { gap: space.md },
+  friends: { gap: space.sm, marginTop: space.sm },
+  friendsTitle: { fontSize: 12, fontWeight: '700', color: colors.ink },
   cardTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
   body: { color: colors.ink, fontSize: 15 },
 });
