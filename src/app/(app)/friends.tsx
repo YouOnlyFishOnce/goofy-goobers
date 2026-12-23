@@ -1,0 +1,120 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { Avatar, Button, Card, Empty, ErrorText, Loading, SectionTitle } from '@/components/ui';
+import { getFriends, respondFriendRequest } from '@/lib/api';
+import { useMe } from '@/lib/auth';
+import type { FriendRow } from '@/lib/types';
+import { useLoad } from '@/lib/useLoad';
+import { colors, space } from '@/theme';
+
+export default function Friends() {
+  const { userId } = useMe();
+  const { data, error, loading, refreshing, reload } = useLoad(() => getFriends(), [userId]);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  if (loading) return <Loading />;
+
+  const rows = data ?? [];
+  const incoming = rows.filter((r) => r.status === 'pending' && !r.requested_by_me);
+  const outgoing = rows.filter((r) => r.status === 'pending' && r.requested_by_me);
+  const friends = rows.filter((r) => r.status === 'accepted');
+
+  const respond = async (row: FriendRow, accept: boolean) => {
+    setActionError(null);
+    try {
+      await respondFriendRequest(row.user_id, accept);
+      reload();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  return (
+    <ScrollView
+      contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={colors.primary} />}
+    >
+      <ErrorText message={error ?? actionError} />
+
+      {incoming.length > 0 ? (
+        <View style={styles.section}>
+          <SectionTitle>Friend requests</SectionTitle>
+          {incoming.map((row) => (
+            <Card key={row.user_id} style={styles.card}>
+              <View style={styles.row}>
+                <Avatar emoji={row.avatar_emoji} />
+                <View style={styles.flex}>
+                  <Text style={styles.name}>{row.display_name}</Text>
+                  <Text style={styles.meta}>@{row.username} wants to be friends</Text>
+                </View>
+              </View>
+              <View style={styles.row}>
+                <Button title="Accept" style={styles.flex} onPress={() => respond(row, true)} />
+                <Button title="Decline" variant="ghost" style={styles.flex} onPress={() => respond(row, false)} />
+              </View>
+            </Card>
+          ))}
+        </View>
+      ) : null}
+
+      <View style={styles.section}>
+        <SectionTitle>Friends</SectionTitle>
+        {friends.length === 0 ? (
+          <Empty emoji="🫂" title="No friends yet" body="After someone scans your code (or you scan theirs), send them a friend request." />
+        ) : (
+          friends.map((row) => (
+            <Card key={row.user_id} style={styles.card} onPress={() => router.push(`/user/${row.user_id}`)}>
+              <View style={styles.row}>
+                <Avatar emoji={row.avatar_emoji} />
+                <View style={styles.flex}>
+                  <Text style={styles.name}>{row.display_name}</Text>
+                  <Text style={styles.meta}>@{row.username}</Text>
+                </View>
+                <View style={styles.points}>
+                  <Text style={styles.pointsValue}>{row.total_points ?? 0}</Text>
+                  <Text style={styles.meta}>pts</Text>
+                </View>
+              </View>
+              <View style={styles.stats}>
+                <Text style={styles.stat}>✅ {row.completed_count ?? 0} completed</Text>
+                <Text style={styles.stat}>
+                  {row.top_category_emoji ?? '⭐'} {row.top_category_name ?? 'No favorite yet'}
+                </Text>
+                <Text style={styles.stat}>🤝 {row.connections_count ?? 0} connections</Text>
+              </View>
+            </Card>
+          ))
+        )}
+      </View>
+
+      {outgoing.length > 0 ? (
+        <View style={styles.section}>
+          <SectionTitle>Waiting on them</SectionTitle>
+          {outgoing.map((row) => (
+            <Card key={row.user_id} style={[styles.card, styles.row]}>
+              <Avatar emoji={row.avatar_emoji} />
+              <Text style={[styles.name, styles.flex]}>{row.display_name}</Text>
+              <Text style={styles.meta}>Request sent</Text>
+            </Card>
+          ))}
+        </View>
+      ) : null}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  content: { padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
+  section: { gap: space.md },
+  card: { gap: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  name: { fontSize: 16, fontWeight: '800', color: colors.ink },
+  meta: { fontSize: 13, color: colors.muted },
+  points: { alignItems: 'center' },
+  pointsValue: { fontSize: 20, fontWeight: '900', color: colors.primary },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  stat: { fontSize: 13, color: colors.ink, fontWeight: '600' },
+});
