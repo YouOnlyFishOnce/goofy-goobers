@@ -9,11 +9,12 @@ export type Profile = {
   username: string;
   display_name: string;
   avatar_emoji: string;
+  avatar_path: string | null;
   role: AppRole;
   created_at: string;
 };
 
-export type ProfileSummary = Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_emoji'>;
+export type ProfileSummary = Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_path'>;
 
 export type ChallengeStatus = 'pending' | 'accepted' | 'dismissed';
 
@@ -82,7 +83,7 @@ export type FriendRow = {
   user_id: string;
   username: string;
   display_name: string;
-  avatar_emoji: string;
+  avatar_path: string | null;
   status: FriendshipStatus;
   requested_by_me: boolean;
   total_points: number | null;
@@ -103,7 +104,7 @@ export type PublicAttempt = {
   attempt_id: string;
   doer_id: string;
   doer_display_name: string;
-  doer_avatar_emoji: string;
+  doer_avatar_path: string | null;
   objective_title: string;
   objective_description: string;
   category_name: string;

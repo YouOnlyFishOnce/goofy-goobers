@@ -65,7 +65,7 @@ export default function UserScreen() {
       <View style={styles.hero}>
         <View style={styles.heroTop}>
           <Meta label="Goober" value={`@${profile.username}`} />
-          <Avatar emoji={profile.avatar_emoji} size={44} />
+          <Avatar path={profile.avatar_path} size={44} />
         </View>
         <Text style={styles.name} numberOfLines={2} adjustsFontSizeToFit>
           {profile.display_name}

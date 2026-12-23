@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { StarMark } from '@/components/StarMark';
 import { timeAgo } from '@/lib/format';
+import { avatarUrl } from '@/lib/photos';
 import type { AttemptWithDetails } from '@/lib/types';
 import { colors, displayFont, space } from '@/theme';
 
@@ -46,6 +47,7 @@ export function FriendCollage({ completions, objectiveTitle }: { completions: Co
 function Tile({ attempt, index, size }: { attempt: Completion; index: number; size: 'large' | 'single' | 'small' }) {
   const name = attempt.doer?.display_name ?? 'A friend';
   const big = size !== 'small';
+  const hasImage = Boolean(attempt.photo_url || attempt.doer?.avatar_path);
   return (
     <Pressable
       onPress={() => router.push(`/user/${attempt.user_id}`)}
@@ -60,10 +62,12 @@ function Tile({ attempt, index, size }: { attempt: Completion; index: number; si
     >
       {attempt.photo_url ? (
         <Image source={{ uri: attempt.photo_url }} style={styles.photo} accessibilityLabel={`${name}'s photo`} />
+      ) : attempt.doer?.avatar_path ? (
+        <Image source={{ uri: avatarUrl(attempt.doer.avatar_path) }} style={styles.photo} accessibilityLabel={`${name}'s profile photo`} />
       ) : (
-        <Text style={big ? styles.emojiLarge : styles.emoji}>{attempt.doer?.avatar_emoji ?? '🤪'}</Text>
+        <Text style={big ? styles.emojiLarge : styles.emoji}>🤪</Text>
       )}
-      <View style={[styles.caption, attempt.photo_url ? styles.captionOnPhoto : styles.captionWide]}>
+      <View style={[styles.caption, hasImage ? styles.captionOnPhoto : styles.captionWide]}>
         <Text style={styles.name} numberOfLines={1}>
           {name}
         </Text>

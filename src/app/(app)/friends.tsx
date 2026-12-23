@@ -69,7 +69,7 @@ export default function Friends() {
           {incoming.map((row) => (
             <Card key={row.user_id} style={styles.card}>
               <View style={styles.row}>
-                <Avatar emoji={row.avatar_emoji} />
+                <Avatar path={row.avatar_path} />
                 <View style={styles.flex}>
                   <Text style={styles.name}>{row.display_name}</Text>
                   <Text style={styles.meta}>@{row.username} wants to be friends</Text>
@@ -92,7 +92,7 @@ export default function Friends() {
           friends.map((row) => (
             <Card key={row.user_id} style={styles.card} onPress={() => router.push(`/user/${row.user_id}`)}>
               <View style={styles.row}>
-                <Avatar emoji={row.avatar_emoji} />
+                <Avatar path={row.avatar_path} />
                 <View style={styles.flex}>
                   <Text style={styles.name}>{row.display_name}</Text>
                   <Text style={styles.meta}>@{row.username}</Text>
@@ -119,7 +119,7 @@ export default function Friends() {
           <SectionTitle>Waiting on them</SectionTitle>
           {outgoing.map((row) => (
             <Card key={row.user_id} style={[styles.card, styles.row]}>
-              <Avatar emoji={row.avatar_emoji} />
+              <Avatar path={row.avatar_path} />
               <Text style={[styles.name, styles.flex]}>{row.display_name}</Text>
               <Text style={styles.meta}>Request sent</Text>
             </Card>

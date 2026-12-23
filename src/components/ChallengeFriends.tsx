@@ -61,7 +61,7 @@ export function ChallengeFriends({ userId, objectiveId }: { userId: string; obje
             const done = sent.has(f.user_id);
             return (
               <View key={f.user_id} style={styles.row}>
-                <Avatar emoji={f.avatar_emoji} />
+                <Avatar path={f.avatar_path} />
                 <View style={styles.flex}>
                   <Text style={styles.name}>{f.display_name}</Text>
                   <Text style={styles.meta}>@{f.username}</Text>

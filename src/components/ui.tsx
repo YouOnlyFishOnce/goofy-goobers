@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -14,6 +15,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { Ridge } from '@/components/Scenery';
 import { StarMark } from '@/components/StarMark';
+import { avatarUrl } from '@/lib/photos';
 import { colors, displayFont, fonts, radius, space } from '@/theme';
 
 export function Screen({ children, edges = ['top'], style }: { children: ReactNode; edges?: Edge[]; style?: StyleProp<ViewStyle> }) {
@@ -190,10 +192,15 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
   );
 }
 
-export function Avatar({ emoji, size = 40 }: { emoji: string; size?: number }) {
+/** A profile photo, or the silly face for anyone who hasn't added one. */
+export function Avatar({ path, size = 40 }: { path: string | null | undefined; size?: number }) {
   return (
     <View style={[styles.avatar, { width: size, height: size }]}>
-      <Text style={{ fontSize: size * 0.5 }}>{emoji}</Text>
+      {path ? (
+        <Image source={{ uri: avatarUrl(path) }} style={StyleSheet.absoluteFill} accessibilityLabel="Profile photo" />
+      ) : (
+        <Text style={{ fontSize: size * 0.5 }}>🤪</Text>
+      )}
     </View>
   );
 }
@@ -324,7 +331,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.ink,
   },
-  avatar: { backgroundColor: colors.accentSoft, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  avatar: { backgroundColor: colors.accentSoft, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   error: { color: colors.danger, fontWeight: '500' },
   empty: { alignItems: 'center', padding: space.xxl, gap: space.sm },
   emptyTitle: { ...fonts.h2, color: colors.ink, textAlign: 'center', marginTop: space.sm },

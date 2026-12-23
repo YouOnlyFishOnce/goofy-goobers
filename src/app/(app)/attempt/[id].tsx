@@ -161,7 +161,7 @@ export default function AttemptScreen() {
       {attempt.status === 'completed' && other && other.id !== userId && (isMine || attempt.scanner_id === userId) ? (
         <Card style={styles.otherCard}>
           <View style={styles.otherRow}>
-            <Avatar emoji={other.avatar_emoji} />
+            <Avatar path={other.avatar_path} />
             <View style={styles.flex}>
               <Text style={styles.cardTitle}>{other.display_name}</Text>
               <Text style={[styles.hint, styles.leftAligned]}>@{other.username}</Text>

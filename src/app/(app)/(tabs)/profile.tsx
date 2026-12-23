@@ -5,13 +5,12 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 
 import { StarMark } from '@/components/StarMark';
 import { StatGrid } from '@/components/StatGrid';
-import { Avatar, Button, Card, Chip, ErrorText, Field, Loading, Meta, PointsBlock, Screen } from '@/components/ui';
+import { Avatar, Button, Card, ErrorText, Field, Loading, Meta, PointsBlock, Screen } from '@/components/ui';
 import { getStats, updateProfile } from '@/lib/api';
+import { chooseProfilePhoto, removeProfilePhoto } from '@/lib/photos';
 import { useAuth, useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/useLoad';
 import { colors, fonts, space } from '@/theme';
-
-const AVATARS = ['🤪', '😎', '🦄', '🐸', '🦖', '🐙', '👽', '🤠', '🧙', '🐼', '🍕', '🌈'];
 
 export default function Profile() {
   const { userId, profile } = useMe();
@@ -20,14 +19,12 @@ export default function Profile() {
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
-  const [avatar, setAvatar] = useState('🤪');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const startEditing = () => {
     setDisplayName(profile?.display_name ?? '');
     setUsername(profile?.username ?? '');
-    setAvatar(profile?.avatar_emoji ?? '🤪');
     setSaveError(null);
     setEditing(true);
   };
@@ -39,7 +36,6 @@ export default function Profile() {
       await updateProfile(userId, {
         display_name: displayName.trim(),
         username: username.trim().toLowerCase(),
-        avatar_emoji: avatar,
       });
       await refreshProfile();
       setEditing(false);
@@ -66,7 +62,7 @@ export default function Profile() {
         <View style={styles.hero}>
           <View style={styles.heroTop}>
             <StarMark size={26} />
-            <Avatar emoji={profile?.avatar_emoji ?? '🤪'} size={44} />
+            <Avatar path={profile?.avatar_path} size={44} />
           </View>
           <View style={styles.metaRow}>
             <Meta label="Goober" value={`@${profile?.username ?? ''}`} />
@@ -91,12 +87,7 @@ export default function Profile() {
           <Card style={styles.edit}>
             <Field label="Display name" value={displayName} onChangeText={setDisplayName} maxLength={40} />
             <Field label="Username" value={username} onChangeText={setUsername} autoCapitalize="none" maxLength={24} />
-            <Text style={styles.fieldLabel}>Avatar</Text>
-            <View style={styles.avatars}>
-              {AVATARS.map((a) => (
-                <Chip key={a} label={a} selected={avatar === a} onPress={() => setAvatar(a)} />
-              ))}
-            </View>
+            <ProfilePhoto />
             <ErrorText message={saveError} />
             <View style={styles.row}>
               <Button title="Cancel" variant="ghost" onPress={() => setEditing(false)} style={styles.flex} />
@@ -136,10 +127,55 @@ const styles = StyleSheet.create({
   menuText: { fontSize: 15, color: colors.ink },
   edit: { gap: space.md },
   fieldLabel: fonts.label,
-  avatars: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  photoRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  photoButtons: { flex: 1, gap: space.xs },
   row: { flexDirection: 'row', gap: space.md },
   menu: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.ink },
 });
+
+/** Saved as soon as it's picked, separately from the name fields. */
+function ProfilePhoto() {
+  const { profile } = useMe();
+  const { refreshProfile } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const run = async (action: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+      await refreshProfile();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!profile) return null;
+  return (
+    <View style={styles.edit}>
+      <Text style={styles.fieldLabel}>Profile photo</Text>
+      <View style={styles.photoRow}>
+        <Avatar path={profile.avatar_path} size={72} />
+        <View style={styles.photoButtons}>
+          <Button
+            title={profile.avatar_path ? 'Change photo' : 'Choose photo'}
+            variant="secondary"
+            loading={busy}
+            icon={<Ionicons name="image-outline" size={18} color={colors.accent} />}
+            onPress={() => run(() => chooseProfilePhoto(profile))}
+          />
+          {profile.avatar_path ? (
+            <Button title="Remove photo" variant="ghost" disabled={busy} onPress={() => run(() => removeProfilePhoto(profile))} />
+          ) : null}
+        </View>
+      </View>
+      <ErrorText message={error} />
+    </View>
+  );
+}
 
 function MenuRow({ title, onPress }: { title: string; onPress: () => void }) {
   return (

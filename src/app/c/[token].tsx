@@ -93,7 +93,7 @@ export default function CompletionLanding() {
           <Empty title="That's your own code" body="Someone else has to scan it to vouch for you." />
         ) : (
           <Card style={styles.card}>
-            <Avatar emoji={attempt.doer_avatar_emoji} size={72} />
+            <Avatar path={attempt.doer_avatar_path} size={72} />
             <Text style={styles.ask}>{name} says they did:</Text>
             <View style={styles.objective}>
               <View style={styles.flex}>

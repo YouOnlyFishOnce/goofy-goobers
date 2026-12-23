@@ -27,8 +27,8 @@ function unwrap<T>({ data, error }: Result<T>): T {
 const ATTEMPT_DETAILS = `
   *,
   objective:objectives (*, category_info:categories (*)),
-  doer:profiles!attempts_user_id_fkey (id, username, display_name, avatar_emoji),
-  scanner:profiles!attempts_scanner_id_fkey (id, username, display_name, avatar_emoji)
+  doer:profiles!attempts_user_id_fkey (id, username, display_name, avatar_path),
+  scanner:profiles!attempts_scanner_id_fkey (id, username, display_name, avatar_path)
 `;
 
 // Profiles
@@ -37,7 +37,7 @@ export async function getProfile(id: string) {
   return unwrap<Profile>(await supabase.from('profiles').select('*').eq('id', id).single());
 }
 
-export async function updateProfile(id: string, patch: Partial<Pick<Profile, 'display_name' | 'username' | 'avatar_emoji'>>) {
+export async function updateProfile(id: string, patch: Partial<Pick<Profile, 'display_name' | 'username'>>) {
   return unwrap<Profile>(await supabase.from('profiles').update(patch).eq('id', id).select('*').single());
 }
 
@@ -205,7 +205,7 @@ export async function getIncomingChallenges(userId: string) {
   return unwrap<IncomingChallenge[]>(
     await supabase
       .from('challenges')
-      .select('*, challenger:profiles!challenges_challenger_id_fkey (id, username, display_name, avatar_emoji), objective:objectives (*)')
+      .select('*, challenger:profiles!challenges_challenger_id_fkey (id, username, display_name, avatar_path), objective:objectives (*)')
       .eq('challengee_id', userId)
       .eq('status', 'pending')
       .order('created_at', { ascending: false }),
@@ -220,7 +220,7 @@ export async function getOpenChallengesFrom(userId: string, challengerId: string
   const challenges = unwrap<IncomingChallenge[]>(
     await supabase
       .from('challenges')
-      .select('*, challenger:profiles!challenges_challenger_id_fkey (id, username, display_name, avatar_emoji), objective:objectives (*)')
+      .select('*, challenger:profiles!challenges_challenger_id_fkey (id, username, display_name, avatar_path), objective:objectives (*)')
       .eq('challengee_id', userId)
       .eq('challenger_id', challengerId)
       .in('status', ['pending', 'accepted'])
