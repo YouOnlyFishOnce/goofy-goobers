@@ -173,3 +173,14 @@ select pg_temp.check((select count(*) from public.challenges where status = 'pen
 select pg_temp.check((public.respond_challenge((select v::uuid from t where k = 'ch1'), true)).status = 'accepted', 'challengee takes it on');
 select pg_temp.fails(format('select public.respond_challenge(%L, true)', (select v from t where k = 'ch1')), 'cannot take on a challenge twice');
 select pg_temp.check((public.respond_challenge((select v::uuid from t where k = 'ch1'), false)).status = 'dismissed', 'a taken-on challenge can be waived');
+
+-- Profile photos -----------------------------------------------------------------
+select pg_temp.as_user('11111111-1111-4111-8111-111111111111');
+select pg_temp.check(
+  (public.set_avatar_photo('11111111-1111-4111-8111-111111111111/abc.jpg')).avatar_path = '11111111-1111-4111-8111-111111111111/abc.jpg',
+  'users set their own profile photo');
+select pg_temp.fails($$select public.set_avatar_photo('22222222-2222-4222-8222-222222222222/abc.jpg')$$, 'profile photo must be in the user''s own folder');
+select pg_temp.fails($$select public.set_avatar_photo('11111111-1111-4111-8111-111111111111/../x.jpg')$$, 'profile photo path cannot climb out of the folder');
+select pg_temp.fails($$update public.profiles set avatar_emoji = '😎' where id = auth.uid()$$, 'the emoji avatar can no longer be changed');
+select pg_temp.check((public.set_avatar_photo(null)).avatar_path is null, 'users remove their profile photo');
+select pg_temp.fails($$insert into storage.objects (bucket_id, name) values ('avatars', '22222222-2222-4222-8222-222222222222/evil.jpg')$$, 'cannot upload a profile photo into someone else''s folder');

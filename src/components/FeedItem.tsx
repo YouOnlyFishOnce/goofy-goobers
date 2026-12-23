@@ -35,7 +35,7 @@ export function FeedItem({ item, meId }: { item: AttemptWithDetails; meId: strin
   return (
     <Card onPress={() => router.push(`/attempt/${item.id}`)} style={[styles.card, inProgress && styles.inProgress]}>
       <View style={styles.row}>
-        <Avatar emoji={item.doer?.avatar_emoji ?? '🤪'} />
+        <Avatar path={item.doer?.avatar_path} />
         <View style={styles.body}>
           <Text style={styles.who}>{describe(item, meId)}</Text>
           <Text style={styles.time}>{timeAgo(item.last_activity_at)}</Text>

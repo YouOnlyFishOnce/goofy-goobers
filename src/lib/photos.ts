@@ -2,9 +2,10 @@ import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 
 import { supabase } from './supabase';
-import type { Attempt } from './types';
+import type { Attempt, Profile } from './types';
 
 const BUCKET = 'attempt-photos';
+const AVATAR_BUCKET = 'avatars';
 const URL_TTL_SECONDS = 60 * 60;
 const EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -42,6 +43,35 @@ export async function removeAttemptPhoto(attempt: Pick<Attempt, 'id' | 'photo_pa
   const { error } = await supabase.rpc('set_attempt_photo', { p_attempt_id: attempt.id, p_path: null });
   if (error) throw new Error(error.message);
   if (attempt.photo_path) await supabase.storage.from(BUCKET).remove([attempt.photo_path]);
+}
+
+/** Lets the user pick a square profile photo and makes it their avatar. Resolves to null if they cancel. */
+export async function chooseProfilePhoto(profile: Pick<Profile, 'id' | 'avatar_path'>) {
+  const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.6 });
+  if (picked.canceled || !picked.assets[0]) return null;
+
+  const asset = picked.assets[0];
+  const contentType = asset.mimeType && EXTENSIONS[asset.mimeType] ? asset.mimeType : 'image/jpeg';
+  // A fresh name on every upload so cached copies of the old picture never linger.
+  const path = `${profile.id}/${Date.now().toString(36)}.${EXTENSIONS[contentType]}`;
+  const body = await (await fetch(asset.uri)).arrayBuffer();
+
+  const upload = await supabase.storage.from(AVATAR_BUCKET).upload(path, body, { contentType });
+  if (upload.error) throw new Error(upload.error.message);
+  const { error } = await supabase.rpc('set_avatar_photo', { p_path: path });
+  if (error) throw new Error(error.message);
+  if (profile.avatar_path) await supabase.storage.from(AVATAR_BUCKET).remove([profile.avatar_path]);
+  return path;
+}
+
+export async function removeProfilePhoto(profile: Pick<Profile, 'avatar_path'>) {
+  const { error } = await supabase.rpc('set_avatar_photo', { p_path: null });
+  if (error) throw new Error(error.message);
+  if (profile.avatar_path) await supabase.storage.from(AVATAR_BUCKET).remove([profile.avatar_path]);
+}
+
+export function avatarUrl(path: string) {
+  return supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
 /** Short-lived URLs for private photos, keyed by path. Paths the caller can't read are left out. */

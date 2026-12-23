@@ -17,7 +17,7 @@ export function ChallengeCard({ challenge: c, onTake, onWaive }: Props) {
   return (
     <Card style={styles.card}>
       <View style={styles.row}>
-        <Avatar emoji={c.challenger?.avatar_emoji ?? '🤪'} />
+        <Avatar path={c.challenger?.avatar_path} />
         <View style={styles.flex}>
           <Text style={styles.meta}>
             {c.challenger?.display_name ?? 'A friend'} challenged you · {timeAgo(c.created_at)}
