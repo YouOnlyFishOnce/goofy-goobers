@@ -197,6 +197,20 @@ export async function getFriendCompletions(objectiveId: string) {
   return latest.map((a) => ({ ...a, photo_url: a.photo_path ? (urls[a.photo_path] ?? null) : null }));
 }
 
+/**
+ * Changes whenever the user completes or drops an objective or waives a challenge: the
+ * events that should give them a fresh objective mix.
+ */
+export async function getMixEpoch(userId: string) {
+  const [attempts, waived] = await Promise.all([
+    supabase.from('attempts').select('id', { count: 'exact', head: true }).eq('user_id', userId).in('status', ['completed', 'abandoned']),
+    supabase.from('challenges').select('id', { count: 'exact', head: true }).eq('challengee_id', userId).eq('status', 'dismissed'),
+  ]);
+  if (attempts.error) throw new Error(attempts.error.message);
+  if (waived.error) throw new Error(waived.error.message);
+  return `${attempts.count ?? 0}:${waived.count ?? 0}`;
+}
+
 // Challenges
 
 export type IncomingChallenge = Challenge & { challenger: ProfileSummary | null; objective: Objective | null };
