@@ -72,15 +72,6 @@ export default function UserScreen() {
         </Text>
       </View>
 
-      {challenges.length ? (
-        <View style={styles.section}>
-          <SectionTitle>Their challenges for you</SectionTitle>
-          {challenges.map((c) => (
-            <ChallengeCard key={c.id} challenge={c} onTake={() => answer(c, true)} onWaive={() => answer(c, false)} />
-          ))}
-        </View>
-      ) : null}
-
       {stats ? (
         <>
           <PointsBlock value={stats.total_points} />
@@ -91,6 +82,15 @@ export default function UserScreen() {
           <Text style={styles.meta}>Scan each other's objectives and become friends to see their stats.</Text>
         </Card>
       )}
+
+      {challenges.length ? (
+        <View style={styles.section}>
+          <SectionTitle>Their challenges for you</SectionTitle>
+          {challenges.map((c) => (
+            <ChallengeCard key={c.id} challenge={c} onTake={() => answer(c, true)} onWaive={() => answer(c, false)} />
+          ))}
+        </View>
+      ) : null}
 
       {id !== userId ? <FriendAction meId={userId} otherId={id} otherName={profile.display_name} /> : null}
       <ErrorText message={actionError} />
