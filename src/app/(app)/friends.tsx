@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ChallengeCard } from '@/components/ChallengeCard';
 import { Avatar, Button, Card, Empty, ErrorText, Loading, SectionTitle } from '@/components/ui';
 import { getFriends, getIncomingChallenges, respondChallenge, respondFriendRequest, type IncomingChallenge } from '@/lib/api';
 import { useMe } from '@/lib/auth';
-import { timeAgo } from '@/lib/format';
 import type { FriendRow } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 import { colors, displayFont, space } from '@/theme';
@@ -58,27 +58,7 @@ export default function Friends() {
         <View style={styles.section}>
           <SectionTitle>Challenges</SectionTitle>
           {challenges.map((c) => (
-            <Card key={c.id} style={[styles.card, styles.challenge]}>
-              <View style={styles.row}>
-                <Avatar emoji={c.challenger?.avatar_emoji ?? '🤪'} />
-                <View style={styles.flex}>
-                  <Text style={styles.meta}>
-                    {c.challenger?.display_name ?? 'A friend'} challenged you · {timeAgo(c.created_at)}
-                  </Text>
-                  <Text style={styles.challengeTitle}>{c.objective?.title ?? 'An objective'}</Text>
-                </View>
-                {c.objective ? (
-                  <View style={styles.points}>
-                    <Text style={styles.pointsValue}>{c.objective.base_points}</Text>
-                    <Text style={styles.meta}>pts</Text>
-                  </View>
-                ) : null}
-              </View>
-              <View style={styles.row}>
-                <Button title="Take it on" style={styles.flex} onPress={() => answer(c, true)} />
-                <Button title="Not now" variant="ghost" style={styles.flex} onPress={() => answer(c, false)} />
-              </View>
-            </Card>
+            <ChallengeCard key={c.id} challenge={c} onTake={() => answer(c, true)} onWaive={() => answer(c, false)} />
           ))}
         </View>
       ) : null}
@@ -155,8 +135,6 @@ const styles = StyleSheet.create({
   content: { padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
   section: { gap: space.md },
   card: { gap: space.md },
-  challenge: { borderLeftWidth: 3, borderLeftColor: colors.ember },
-  challengeTitle: { fontSize: 17, fontWeight: '700', color: colors.ink, marginTop: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   name: { fontSize: 16, fontWeight: '600', color: colors.ink },
   meta: { fontSize: 13, color: colors.muted },

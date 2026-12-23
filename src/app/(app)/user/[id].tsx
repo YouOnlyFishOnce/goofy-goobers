@@ -2,10 +2,19 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ChallengeCard } from '@/components/ChallengeCard';
 import { FriendAction } from '@/components/FriendAction';
 import { StatGrid } from '@/components/StatGrid';
-import { Avatar, Button, Card, ErrorText, Loading, Meta, PointsBlock } from '@/components/ui';
-import { getFriendship, getProfile, getStats, removeFriend } from '@/lib/api';
+import { Avatar, Button, Card, ErrorText, Loading, Meta, PointsBlock, SectionTitle } from '@/components/ui';
+import {
+  getFriendship,
+  getOpenChallengesFrom,
+  getProfile,
+  getStats,
+  removeFriend,
+  respondChallenge,
+  type IncomingChallenge,
+} from '@/lib/api';
 import { useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/useLoad';
 import { colors, fonts, space } from '@/theme';
@@ -14,22 +23,38 @@ export default function UserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { userId } = useMe();
   const { data, error, loading, reload } = useLoad(async () => {
-    const [profile, friendship] = await Promise.all([getProfile(id), getFriendship(userId, id)]);
+    const [profile, friendship, challenges] = await Promise.all([
+      getProfile(id),
+      getFriendship(userId, id),
+      id === userId ? Promise.resolve([]) : getOpenChallengesFrom(userId, id),
+    ]);
     const stats = await getStats(id).catch(() => null);
-    return { profile, friendship, stats };
+    return { profile, friendship, stats, challenges };
   }, [id, userId]);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
   if (loading) return <Loading />;
   if (!data) return <ErrorText message={error} />;
-  const { profile, friendship, stats } = data;
+  const { profile, friendship, stats, challenges } = data;
 
   const unfriend = async () => {
     try {
       await removeFriend(id);
       setConfirmRemove(false);
       reload();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const answer = async (challenge: IncomingChallenge, accept: boolean) => {
+    setActionError(null);
+    try {
+      if (accept && challenge.status === 'pending') await respondChallenge(challenge.id, true);
+      if (!accept) await respondChallenge(challenge.id, false);
+      if (accept) router.push(`/objective/${challenge.objective_id}`);
+      else reload();
     } catch (e) {
       setActionError(e instanceof Error ? e.message : String(e));
     }
@@ -46,6 +71,15 @@ export default function UserScreen() {
           {profile.display_name}
         </Text>
       </View>
+
+      {challenges.length ? (
+        <View style={styles.section}>
+          <SectionTitle>Their challenges for you</SectionTitle>
+          {challenges.map((c) => (
+            <ChallengeCard key={c.id} challenge={c} onTake={() => answer(c, true)} onWaive={() => answer(c, false)} />
+          ))}
+        </View>
+      ) : null}
 
       {stats ? (
         <>
@@ -85,4 +119,5 @@ const styles = StyleSheet.create({
   name: { ...fonts.display, fontSize: 56, lineHeight: 62, textTransform: 'lowercase' },
   meta: { color: colors.muted },
   row: { flexDirection: 'row', gap: space.md },
+  section: { gap: space.md },
 });

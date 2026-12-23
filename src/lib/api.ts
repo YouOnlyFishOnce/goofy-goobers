@@ -212,6 +212,34 @@ export async function getIncomingChallenges(userId: string) {
   );
 }
 
+/**
+ * Challenges from one person that this user hasn't waived or completed yet, whether or not
+ * they've taken them on. Completing the objective after the challenge was sent closes it.
+ */
+export async function getOpenChallengesFrom(userId: string, challengerId: string) {
+  const challenges = unwrap<IncomingChallenge[]>(
+    await supabase
+      .from('challenges')
+      .select('*, challenger:profiles!challenges_challenger_id_fkey (id, username, display_name, avatar_emoji), objective:objectives (*)')
+      .eq('challengee_id', userId)
+      .eq('challenger_id', challengerId)
+      .in('status', ['pending', 'accepted'])
+      .order('created_at', { ascending: false }),
+  );
+  if (!challenges.length) return [];
+  const completions = unwrap<Pick<Attempt, 'objective_id' | 'completed_at'>[]>(
+    await supabase
+      .from('attempts')
+      .select('objective_id, completed_at')
+      .eq('user_id', userId)
+      .eq('status', 'completed')
+      .in('objective_id', [...new Set(challenges.map((c) => c.objective_id))]),
+  );
+  return challenges.filter(
+    (c) => !completions.some((a) => a.objective_id === c.objective_id && a.completed_at && a.completed_at > c.created_at),
+  );
+}
+
 /** Friends this user has an open challenge with for one objective. */
 export async function getSentChallengeIds(userId: string, objectiveId: string) {
   const rows = unwrap<Pick<Challenge, 'challengee_id'>[]>(
