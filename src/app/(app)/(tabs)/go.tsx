@@ -8,11 +8,13 @@ import { Badge, Button, Card, Chip, Empty, ErrorText, Header, IconButton, Loadin
 import {
   getCurrentAttempt,
   getPreferences,
+  getStats,
   listCategories,
   listObjectives,
   setObjectivePreference,
   type Preferences,
 } from '@/lib/api';
+import { pickAssortment } from '@/lib/assortment';
 import { useMe } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
 import type { Objective } from '@/lib/types';
@@ -31,13 +33,14 @@ type Sort = keyof typeof SORTS;
 export default function Go() {
   const { userId } = useMe();
   const { data, error, loading, refreshing, reload, setData } = useLoad(async () => {
-    const [objectives, categories, preferences, current] = await Promise.all([
+    const [objectives, categories, preferences, current, stats] = await Promise.all([
       listObjectives(),
       listCategories(),
       getPreferences(),
       getCurrentAttempt(userId),
+      getStats(userId),
     ]);
-    return { objectives, categories, preferences, current };
+    return { objectives, categories, preferences, current, topCategory: stats?.top_category ?? null };
   }, [userId]);
 
   const [query, setQuery] = useState('');
@@ -55,6 +58,29 @@ export default function Go() {
   if (data && (!ranked.prefs || listKey.some((v, i) => v !== ranked.key[i]))) {
     setRanked({ key: listKey, prefs: data.preferences.objectives });
   }
+  // With no search, filter or sort applied, the list is a random mix picked for this user
+  // that grows 20 at a time; any filter switches to browsing every matching objective.
+  const browsingMix = !query.trim() && !category && sort === 'recommended' && !favoritesOnly && !showHidden;
+  const [mix, setMix] = useState<{ source?: Objective[]; ids: string[] }>({ ids: [] });
+  const mixPool = (exclude: Set<string>) => {
+    if (!data) return [];
+    const prefs = data.preferences;
+    return data.objectives.filter((o) => prefs.objectives[o.id] !== 'hidden' && !exclude.has(o.id));
+  };
+  const pickMore = (exclude: Set<string>) => {
+    if (!data) return [];
+    const prefs = data.preferences;
+    return pickAssortment(mixPool(exclude), {
+      isPreferred: (o) => prefs.objectives[o.id] === 'favorite' || prefs.categories.includes(o.category),
+      topCategory: data.topCategory,
+    }).map((o) => o.id);
+  };
+  if (data && mix.source !== data.objectives) {
+    setMix({ source: data.objectives, ids: pickMore(new Set()) });
+  }
+  const mixRemaining = data ? mixPool(new Set(mix.ids)).length : 0;
+  const findMore = () => setMix({ ...mix, ids: [...mix.ids, ...pickMore(new Set(mix.ids))] });
+
   const activeFilters = (category ? 1 : 0) + (sort !== 'recommended' ? 1 : 0) + (favoritesOnly ? 1 : 0) + (showHidden ? 1 : 0);
 
   const categoriesBySlug = useMemo(
@@ -64,6 +90,10 @@ export default function Go() {
 
   const visible = useMemo(() => {
     if (!data || !ranked.prefs) return [];
+    if (browsingMix) {
+      const byId = new Map(data.objectives.map((o) => [o.id, o]));
+      return mix.ids.flatMap((id) => byId.get(id) ?? []);
+    }
     const prefs = ranked.prefs;
     const q = query.trim().toLowerCase();
     const score = (o: Objective) =>
@@ -86,7 +116,7 @@ export default function Go() {
       newest: (a, b) => b.created_at.localeCompare(a.created_at),
     };
     return [...list].sort(sorters[sort]);
-  }, [data, ranked.prefs, query, category, sort, favoritesOnly, showHidden]);
+  }, [data, ranked.prefs, browsingMix, mix.ids, query, category, sort, favoritesOnly, showHidden]);
 
   const toggleFavorite = async (objectiveId: string) => {
     if (!data) return;
@@ -237,7 +267,26 @@ export default function Go() {
                 ) : null}
               </View>
             ) : null}
+            {browsingMix && visible.length ? (
+              <Text style={styles.mixNote}>A random mix picked for you. Search, filter or sort to see everything.</Text>
+            ) : null}
           </View>
+        }
+        ListFooterComponent={
+          browsingMix && visible.length ? (
+            <View style={styles.footer}>
+              {mixRemaining ? (
+                <Button
+                  title="Find more objectives"
+                  variant="secondary"
+                  icon={<Ionicons name="shuffle" size={18} color={colors.accent} />}
+                  onPress={findMore}
+                />
+              ) : (
+                <Text style={styles.mixNote}>That's every objective. Filter or sort to browse them differently.</Text>
+              )}
+            </View>
+          ) : undefined
         }
         renderItem={({ item }) => (
           <ObjectiveCard
@@ -281,4 +330,6 @@ const styles = StyleSheet.create({
   clear: { alignSelf: 'flex-start', paddingVertical: space.xs },
   clearLabel: { fontSize: 13, fontWeight: '700', color: colors.muted, textDecorationLine: 'underline' },
   pressed: { opacity: 0.6 },
+  mixNote: { fontSize: 13, color: colors.muted },
+  footer: { marginTop: space.lg, gap: space.sm },
 });
