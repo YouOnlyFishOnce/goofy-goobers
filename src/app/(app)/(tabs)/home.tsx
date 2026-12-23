@@ -6,7 +6,7 @@ import { FeedItem } from '@/components/FeedItem';
 import { Button, Empty, ErrorText, Header, IconButton, Loading, Screen } from '@/components/ui';
 import { getFeed, getFriendsNotificationCount } from '@/lib/api';
 import { useMe } from '@/lib/auth';
-import { plural } from '@/lib/format';
+import { dayGroup, plural } from '@/lib/format';
 import { useLoad } from '@/lib/useLoad';
 import { colors, radius, space } from '@/theme';
 
@@ -62,7 +62,22 @@ export default function Home() {
             </View>
           }
           ItemSeparatorComponent={() => <View style={{ height: space.md }} />}
-          renderItem={({ item }) => <FeedItem item={item} meId={userId} />}
+          renderItem={({ item, index }) => {
+            const group = dayGroup(item.completed_at ?? item.last_activity_at);
+            const prev = feed[index - 1];
+            const showGroup = !prev || dayGroup(prev.completed_at ?? prev.last_activity_at) !== group;
+            return (
+              <>
+                {showGroup ? (
+                  <View style={[styles.group, index > 0 && styles.groupSpaced]}>
+                    <Text style={styles.groupLabel}>{group}</Text>
+                    <View style={styles.groupBar} />
+                  </View>
+                ) : null}
+                <FeedItem item={item} meId={userId} />
+              </>
+            );
+          }}
           ListEmptyComponent={
             <Empty title="Your feed is empty" body="Start an objective, or scan a friend to see activity here.">
               <Button title="Pick an objective" onPress={() => router.navigate('/go')} style={styles.emptyButton} />
@@ -78,6 +93,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { padding: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
   notices: { gap: space.md, marginBottom: space.md },
+  group: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm },
+  groupSpaced: { marginTop: space.md },
+  groupBar: { flex: 1, height: 1, backgroundColor: colors.border },
+  groupLabel: { fontSize: 12, fontWeight: '600', color: colors.muted },
   notice: {
     flexDirection: 'row',
     alignItems: 'center',
