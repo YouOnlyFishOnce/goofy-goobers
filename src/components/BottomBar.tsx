@@ -1,55 +1,37 @@
-import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, space } from '@/theme';
+import { colors, displayFont, space } from '@/theme';
 
-const SIDE_TABS: Record<string, { label: string; icon: keyof typeof Ionicons.glyphMap; activeIcon: keyof typeof Ionicons.glyphMap }> = {
-  home: { label: 'Home', icon: 'home-outline', activeIcon: 'home' },
-  profile: { label: 'Profile', icon: 'person-circle-outline', activeIcon: 'person-circle' },
-};
+const LABELS = { home: 'home', go: 'go', profile: 'profile' } as const;
+type TabName = keyof typeof LABELS;
 
 export function BottomBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   const activeName = state.routes[state.index]?.name;
-  const route = (name: string) => state.routes.find((r) => r.name === name);
 
-  const side = (name: 'home' | 'profile') => {
-    const r = route(name);
-    if (!r) return <View style={styles.side} />;
+  const tab = (name: TabName) => {
+    const r = state.routes.find((route) => route.name === name);
+    if (!r) return <View style={styles.tab} />;
     const active = activeName === name;
-    const tab = SIDE_TABS[name];
     return (
       <Pressable
         role="tab"
         aria-selected={active}
-        accessibilityLabel={tab.label}
+        accessibilityLabel={name === 'go' ? 'Go: objectives' : LABELS[name]}
         onPress={() => navigateToTab(r.key)}
-        style={styles.side}
+        style={({ pressed }) => [styles.tab, name === 'go' && styles.go, name === 'go' && active && styles.goActive, pressed && styles.pressed]}
       >
-        <Ionicons name={active ? tab.activeIcon : tab.icon} size={28} color={active ? colors.primary : colors.muted} />
-        <Text style={[styles.sideLabel, active && styles.sideLabelActive]}>{tab.label}</Text>
+        <Text style={[styles.label, active && styles.labelActive, name === 'go' && styles.goLabel]}>{LABELS[name]}</Text>
+        {name !== 'go' ? <View style={[styles.marker, active && styles.markerActive]} /> : null}
       </Pressable>
     );
   };
 
-  const go = route('go');
-  const goActive = activeName === 'go';
-
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
-      {side('home')}
-      <View style={styles.center}>
-        <Pressable
-          role="tab"
-          accessibilityLabel="Go: objectives"
-          aria-selected={goActive}
-          onPress={() => go && navigateToTab(go.key)}
-          style={({ pressed }) => [styles.go, goActive && styles.goActive, pressed && styles.goPressed]}
-        >
-          <Text style={styles.goText}>GO</Text>
-        </Pressable>
-      </View>
-      {side('profile')}
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.sm) }]}>
+      {tab('home')}
+      {tab('go')}
+      {tab('profile')}
     </View>
   );
 }
@@ -57,33 +39,21 @@ export function BottomBar({ state, navigateToTab, insets }: BottomTabBarProps) {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+    alignItems: 'stretch',
+    backgroundColor: colors.background,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.ink,
     paddingTop: space.sm,
+    paddingHorizontal: space.lg,
+    gap: space.lg,
   },
-  side: { flex: 1, alignItems: 'center', gap: 2, paddingBottom: space.xs },
-  sideLabel: { fontSize: 12, fontWeight: '700', color: colors.muted },
-  sideLabelActive: { color: colors.primary },
-  center: { flex: 1, alignItems: 'center' },
-  go: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    marginTop: -36,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 5,
-    borderColor: colors.background,
-    shadowColor: colors.primaryDark,
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
-  },
-  goActive: { backgroundColor: colors.primaryDark },
-  goPressed: { transform: [{ scale: 0.95 }] },
-  goText: { color: '#fff', fontSize: 26, fontWeight: '900', letterSpacing: 1 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: space.sm, gap: 6 },
+  go: { backgroundColor: colors.primary, borderRadius: 2 },
+  goActive: { backgroundColor: colors.accent },
+  pressed: { opacity: 0.7 },
+  label: { fontFamily: displayFont, fontSize: 20, lineHeight: 24, color: colors.muted },
+  labelActive: { color: colors.ink },
+  goLabel: { color: colors.onPrimary, fontSize: 26, lineHeight: 30 },
+  marker: { width: 18, height: 2, backgroundColor: 'transparent' },
+  markerActive: { backgroundColor: colors.primary },
 });

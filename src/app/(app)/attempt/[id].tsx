@@ -4,13 +4,13 @@ import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { FriendAction } from '@/components/FriendAction';
-import { Avatar, Badge, Button, Card, ErrorText, Loading } from '@/components/ui';
+import { Avatar, Badge, Button, Card, ErrorText, Loading, Meta } from '@/components/ui';
 import { abandonAttempt, getAttempt, getAttemptQr, setAttemptTogether } from '@/lib/api';
 import { useMe } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
 import { completionUrl } from '@/lib/qr';
 import type { AttemptWithDetails } from '@/lib/types';
-import { colors, radius, space } from '@/theme';
+import { colors, displayFont, fonts, space } from '@/theme';
 
 const POLL_MS = 3000;
 
@@ -92,12 +92,13 @@ export default function AttemptScreen() {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
-        <Text style={styles.emoji}>{category?.emoji ?? '⭐'}</Text>
+        <View style={styles.metaRow}>
+          <Meta label="Goober" value={isMine ? 'You' : (attempt.doer?.display_name ?? '')} />
+          <Meta label="Started" value={timeAgo(attempt.started_at)} />
+          <Meta label="Category" value={category?.name ?? attempt.objective.category} />
+        </View>
         <Text style={styles.title}>{attempt.objective.title}</Text>
-        <Text style={styles.meta}>
-          {isMine ? 'You' : attempt.doer?.display_name} started {timeAgo(attempt.started_at)}
-        </Text>
-        {attempt.status === 'in_progress' ? <Badge label="In progress" tone="warning" /> : null}
+        {attempt.status === 'in_progress' ? <Badge label="In progress" /> : null}
         {attempt.status === 'abandoned' ? <Badge label="Dropped" tone="warning" /> : null}
       </View>
 
@@ -108,7 +109,7 @@ export default function AttemptScreen() {
           <Card style={styles.qrCard}>
             <Text style={styles.cardTitle}>Have someone scan this</Text>
             <View style={styles.qr}>
-              {qr ? <QRCode value={completionUrl(qr.token)} size={232} color={colors.ink} backgroundColor="#fff" /> : <Loading />}
+              {qr ? <QRCode value={completionUrl(qr.token)} size={220} color={colors.accent} backgroundColor={colors.surface} /> : <Loading />}
             </View>
             <Text style={styles.hint}>
               A goober scans it from the Go tab. Anyone else can use their phone camera and confirm on the web.
@@ -141,17 +142,16 @@ export default function AttemptScreen() {
 
       {attempt.status === 'completed' ? (
         <Card style={styles.done}>
-          <Text style={styles.doneEmoji}>🎉</Text>
-          <Text style={styles.doneTitle}>Completed!</Text>
+          <Text style={styles.doneTitle}>completed</Text>
           {myPoints ? <Text style={styles.donePoints}>+{myPoints} points{isMine ? '' : ' for you'}</Text> : null}
-          <Text style={styles.hint}>
+          <Text style={[styles.hint, styles.doneHint]}>
             {attempt.completion_mode === 'together'
               ? `Done together with ${attempt.scanner?.display_name ?? 'a goober'}. Same points for both.`
               : attempt.completion_mode === 'goober'
                 ? `Vouched by ${attempt.scanner?.display_name ?? 'a goober'}, who earned ${attempt.scanner_points} points.`
                 : 'Vouched by someone who is not on Goofy Goobers yet. Base points earned.'}
           </Text>
-          {attempt.completed_at ? <Text style={styles.expiry}>{timeAgo(attempt.completed_at)}</Text> : null}
+          {attempt.completed_at ? <Text style={[styles.expiry, styles.doneHint]}>{timeAgo(attempt.completed_at)}</Text> : null}
         </Card>
       ) : null}
 
@@ -161,7 +161,7 @@ export default function AttemptScreen() {
             <Avatar emoji={other.avatar_emoji} />
             <View style={styles.flex}>
               <Text style={styles.cardTitle}>{other.display_name}</Text>
-              <Text style={styles.hint}>@{other.username}</Text>
+              <Text style={[styles.hint, styles.leftAligned]}>@{other.username}</Text>
             </View>
             <Button title="Stats" variant="ghost" onPress={() => router.push(`/user/${other.id}`)} />
           </View>
@@ -183,22 +183,21 @@ export default function AttemptScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  hero: { alignItems: 'center', gap: space.xs },
-  emoji: { fontSize: 56 },
-  title: { fontSize: 26, fontWeight: '900', color: colors.ink, textAlign: 'center' },
-  meta: { color: colors.muted, fontWeight: '600', marginBottom: space.xs },
-  cardTitle: { fontSize: 17, fontWeight: '800', color: colors.ink },
+  hero: { gap: space.md, paddingTop: space.md },
+  metaRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  title: { ...fonts.display, fontSize: 48, lineHeight: 54, textTransform: 'lowercase' },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
   hint: { color: colors.muted, fontSize: 14, textAlign: 'center' },
   leftAligned: { textAlign: 'left' },
   expiry: { color: colors.muted, fontSize: 12, textAlign: 'center' },
   qrCard: { alignItems: 'center', gap: space.md },
-  qr: { padding: space.lg, backgroundColor: '#fff', borderRadius: radius.lg, minHeight: 264, minWidth: 264, alignItems: 'center', justifyContent: 'center' },
+  qr: { padding: space.md, borderWidth: 1, borderColor: colors.accent, minHeight: 252, minWidth: 252, alignItems: 'center', justifyContent: 'center' },
   togetherCard: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   row: { flexDirection: 'row', gap: space.md },
-  done: { alignItems: 'center', gap: space.sm, backgroundColor: colors.successSoft, borderColor: colors.success },
-  doneEmoji: { fontSize: 48 },
-  doneTitle: { fontSize: 24, fontWeight: '900', color: colors.success },
-  donePoints: { fontSize: 20, fontWeight: '900', color: colors.ink },
+  done: { alignItems: 'center', gap: space.sm, backgroundColor: colors.primary, borderColor: colors.primary },
+  doneTitle: { fontFamily: displayFont, fontSize: 44, lineHeight: 50, color: colors.onPrimary },
+  donePoints: { fontSize: 18, fontWeight: '700', color: colors.onPrimary },
+  doneHint: { color: colors.onPrimary, opacity: 0.85 },
   otherCard: { gap: space.md },
   otherRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

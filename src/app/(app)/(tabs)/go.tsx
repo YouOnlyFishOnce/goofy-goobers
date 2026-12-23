@@ -102,15 +102,16 @@ export default function Go() {
   return (
     <Screen>
       <Header
+        big
         title="Objectives"
         left={
           <IconButton label="Objective preferences" onPress={() => router.push('/preferences')}>
-            <Ionicons name="options" size={22} color={colors.ink} />
+            <Ionicons name="options-outline" size={22} color={colors.ink} />
           </IconButton>
         }
         right={
           <IconButton label="Scan a goober's code" onPress={() => router.push('/scan')}>
-            <Ionicons name="scan" size={22} color={colors.ink} />
+            <Ionicons name="scan-outline" size={22} color={colors.ink} />
           </IconButton>
         }
       />
@@ -128,16 +129,15 @@ export default function Go() {
             {current ? (
               <Card onPress={() => router.push(`/attempt/${current.id}`)} style={styles.current}>
                 <View style={styles.currentRow}>
-                  <Text style={styles.currentEmoji}>{current.objective.category_info?.emoji ?? '⭐'}</Text>
                   <View style={styles.flex}>
                     <Text style={styles.currentTitle}>{current.objective.title}</Text>
                     <Text style={styles.currentMeta}>Started {timeAgo(current.started_at)}</Text>
                   </View>
-                  <Badge label="In progress" tone="warning" />
+                  <Badge label="In progress" />
                 </View>
                 <Button
                   title="Show my code"
-                  icon={<Ionicons name="qr-code" size={18} color="#fff" />}
+                  icon={<Ionicons name="qr-code-outline" size={18} color={colors.onPrimary} />}
                   onPress={() => router.push(`/attempt/${current.id}`)}
                 />
               </Card>
@@ -151,14 +151,14 @@ export default function Go() {
                 title="Scan a code"
                 variant="secondary"
                 style={styles.flex}
-                icon={<Ionicons name="scan" size={18} color={colors.accent} />}
+                icon={<Ionicons name="scan-outline" size={18} color={colors.accent} />}
                 onPress={() => router.push('/scan')}
               />
               <Button
-                title="Past objectives"
+                title="History"
                 variant="secondary"
                 style={styles.flex}
-                icon={<Ionicons name="time" size={18} color={colors.accent} />}
+                icon={<Ionicons name="time-outline" size={18} color={colors.accent} />}
                 onPress={() => router.push('/history')}
               />
             </View>
@@ -180,7 +180,7 @@ export default function Go() {
               {(data?.categories ?? []).map((c) => (
                 <Chip
                   key={c.slug}
-                  label={`${c.emoji} ${c.name}`}
+                  label={c.name}
                   selected={category === c.slug}
                   onPress={() => setCategory(category === c.slug ? null : c.slug)}
                 />
@@ -190,7 +190,7 @@ export default function Go() {
               {(Object.keys(SORTS) as Sort[]).map((s) => (
                 <Chip key={s} label={SORTS[s]} selected={sort === s} onPress={() => setSort(s)} />
               ))}
-              <Chip label="★ Favorites" selected={favoritesOnly} onPress={() => setFavoritesOnly(!favoritesOnly)} />
+              <Chip label="Saved" selected={favoritesOnly} onPress={() => setFavoritesOnly(!favoritesOnly)} />
               <Chip label="Show hidden" selected={showHidden} onPress={() => setShowHidden(!showHidden)} />
             </ScrollView>
           </View>
@@ -204,7 +204,7 @@ export default function Go() {
             onToggleFavorite={() => toggleFavorite(item.id)}
           />
         )}
-        ListEmptyComponent={<Empty emoji="🔍" title="No objectives match" body="Try another category or clear your filters." />}
+        ListEmptyComponent={<Empty title="No objectives match" body="Try another category or clear your filters." />}
       />
     </Screen>
   );
@@ -214,24 +214,20 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { padding: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
   headerBlock: { gap: space.md, marginBottom: space.md },
-  current: { gap: space.md, borderColor: colors.warning, borderWidth: 2 },
+  current: { gap: space.md, borderLeftColor: colors.primary, borderLeftWidth: 3 },
   currentRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  currentEmoji: { fontSize: 32 },
-  currentTitle: { fontSize: 18, fontWeight: '900', color: colors.ink },
+  currentTitle: { fontSize: 18, fontWeight: '700', color: colors.ink },
   currentMeta: { fontSize: 13, color: colors.muted, marginTop: 2 },
   noCurrent: { borderStyle: 'dashed' },
-  noCurrentText: { color: colors.muted, fontWeight: '600' },
+  noCurrentText: { color: colors.muted },
   actions: { flexDirection: 'row', gap: space.md },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
-    backgroundColor: colors.surface,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: space.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.ink,
   },
-  searchInput: { flex: 1, minHeight: 46, fontSize: 16, color: colors.ink },
+  searchInput: { flex: 1, minHeight: 44, fontSize: 15, color: colors.ink },
   chips: { gap: space.sm, paddingRight: space.lg },
 });

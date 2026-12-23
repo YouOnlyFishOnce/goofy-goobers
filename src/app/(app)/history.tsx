@@ -54,7 +54,7 @@ export default function History() {
       }
       ItemSeparatorComponent={() => <View style={{ height: space.md }} />}
       renderItem={({ item }) => <FeedItem item={item} meId={userId} />}
-      ListEmptyComponent={<Empty emoji="📜" title="Nothing here yet" body="Finished and dropped objectives show up here." />}
+      ListEmptyComponent={<Empty title="Nothing here yet" body="Finished and dropped objectives show up here." />}
     />
   );
 }

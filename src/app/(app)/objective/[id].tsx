@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { PointsBreakdown } from '@/components/PointsBreakdown';
-import { Button, Card, ErrorText, Loading } from '@/components/ui';
+import { Button, Card, ErrorText, Loading, Meta } from '@/components/ui';
 import {
   getCurrentAttempt,
   getObjective,
@@ -16,7 +16,7 @@ import {
 import { useMe } from '@/lib/auth';
 import type { ObjectivePref } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
-import { colors, space } from '@/theme';
+import { colors, fonts, space } from '@/theme';
 
 export default function ObjectiveDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -72,11 +72,11 @@ export default function ObjectiveDetail() {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
-        <Text style={styles.emoji}>{category?.emoji ?? '⭐'}</Text>
+        <View style={styles.metaRow}>
+          <Meta label="Category" value={category?.name ?? objective.category} />
+          <Meta label="Base" value={`${objective.base_points} points`} />
+        </View>
         <Text style={styles.title}>{objective.title}</Text>
-        <Text style={styles.meta}>
-          {category?.name ?? objective.category} · {objective.base_points} base points
-        </Text>
       </View>
       {objective.description ? <Text style={styles.description}>{objective.description}</Text> : null}
 
@@ -103,7 +103,7 @@ export default function ObjectiveDetail() {
 
       <View style={styles.row}>
         <Button
-          title={preference === 'favorite' ? '★ Favorited' : '☆ Favorite'}
+          title={preference === 'favorite' ? 'Saved' : 'Save'}
           variant="secondary"
           style={styles.flex}
           onPress={() => setPref(preference === 'favorite' ? null : 'favorite')}
@@ -122,13 +122,12 @@ export default function ObjectiveDetail() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  hero: { alignItems: 'center', gap: space.xs, paddingVertical: space.lg },
-  emoji: { fontSize: 64 },
-  title: { fontSize: 28, fontWeight: '900', color: colors.ink, textAlign: 'center' },
-  meta: { color: colors.muted, fontWeight: '600' },
-  description: { fontSize: 17, color: colors.ink, textAlign: 'center' },
+  hero: { gap: space.lg, paddingTop: space.md },
+  metaRow: { flexDirection: 'row', gap: space.xxl },
+  title: { ...fonts.display, fontSize: 52, lineHeight: 58, textTransform: 'lowercase' },
+  description: { fontSize: 17, lineHeight: 24, color: colors.ink },
   card: { gap: space.md },
-  cardTitle: { fontSize: 17, fontWeight: '800', color: colors.ink },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
   body: { color: colors.ink, fontSize: 15 },
   row: { flexDirection: 'row', gap: space.md },
 });

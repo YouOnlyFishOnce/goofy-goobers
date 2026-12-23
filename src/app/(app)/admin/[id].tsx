@@ -94,7 +94,7 @@ export default function EditObjective() {
           {data.categories.map((c) => (
             <Chip
               key={c.slug}
-              label={`${c.emoji} ${c.name}`}
+              label={c.name}
               selected={form.category === c.slug}
               onPress={() => setForm({ ...form, category: c.slug })}
             />

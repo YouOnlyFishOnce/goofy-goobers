@@ -43,7 +43,6 @@ export function FeedItem({ item, meId }: { item: AttemptWithDetails; meId: strin
         {inProgress ? <Badge label="In progress" tone="warning" /> : points ? <Badge label={points} tone="success" /> : null}
       </View>
       <View style={styles.objective}>
-        <Text style={styles.emoji}>{category?.emoji ?? '⭐'}</Text>
         <View style={styles.body}>
           <Text style={styles.title}>{item.objective.title}</Text>
           <Text style={styles.meta}>
@@ -57,20 +56,19 @@ export function FeedItem({ item, meId }: { item: AttemptWithDetails; meId: strin
 
 const styles = StyleSheet.create({
   card: { gap: space.md },
-  inProgress: { borderColor: colors.warning, borderWidth: 2 },
+  inProgress: { borderLeftColor: colors.primary, borderLeftWidth: 3 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   body: { flex: 1 },
-  who: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  who: { fontSize: 14, fontWeight: '600', color: colors.ink },
   time: { fontSize: 12, color: colors.muted, marginTop: 2 },
   objective: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    backgroundColor: colors.background,
-    borderRadius: 14,
-    padding: space.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    paddingTop: space.md,
   },
-  emoji: { fontSize: 28 },
-  title: { fontSize: 17, fontWeight: '800', color: colors.ink },
+  title: { fontSize: 17, fontWeight: '600', color: colors.ink },
   meta: { fontSize: 13, color: colors.muted, marginTop: 2 },
 });

@@ -4,11 +4,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FriendAction } from '@/components/FriendAction';
 import { StatGrid } from '@/components/StatGrid';
-import { Avatar, Button, Card, ErrorText, Loading } from '@/components/ui';
+import { Avatar, Button, Card, ErrorText, Loading, Meta } from '@/components/ui';
 import { getFriendship, getProfile, getStats, removeFriend } from '@/lib/api';
 import { useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/useLoad';
-import { colors, space } from '@/theme';
+import { colors, displayFont, fonts, space } from '@/theme';
 
 export default function UserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -38,17 +38,21 @@ export default function UserScreen() {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
-        <Avatar emoji={profile.avatar_emoji} size={80} />
-        <Text style={styles.name}>{profile.display_name}</Text>
-        <Text style={styles.meta}>@{profile.username}</Text>
+        <View style={styles.heroTop}>
+          <Meta label="Goober" value={`@${profile.username}`} />
+          <Avatar emoji={profile.avatar_emoji} size={44} />
+        </View>
+        <Text style={styles.name} numberOfLines={2} adjustsFontSizeToFit>
+          {profile.display_name}
+        </Text>
       </View>
 
       {stats ? (
         <>
-          <Card style={styles.points}>
+          <View style={styles.points}>
+            <Text style={styles.pointsLabel}>Total points</Text>
             <Text style={styles.pointsValue}>{stats.total_points}</Text>
-            <Text style={styles.pointsLabel}>total points</Text>
-          </Card>
+          </View>
           <StatGrid stats={stats} />
         </>
       ) : (
@@ -79,11 +83,12 @@ export default function UserScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  hero: { alignItems: 'center', gap: space.xs },
-  name: { fontSize: 24, fontWeight: '900', color: colors.ink, marginTop: space.sm },
-  meta: { color: colors.muted, fontWeight: '600', textAlign: 'center' },
-  points: { alignItems: 'center', backgroundColor: colors.accent, borderColor: colors.accent },
-  pointsValue: { fontSize: 40, fontWeight: '900', color: '#fff' },
-  pointsLabel: { color: '#fff', fontWeight: '700' },
+  hero: { gap: space.md, paddingTop: space.md },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  name: { ...fonts.display, fontSize: 56, lineHeight: 62, textTransform: 'lowercase' },
+  meta: { color: colors.muted },
+  points: { backgroundColor: colors.primary, padding: space.lg, paddingTop: space.xl },
+  pointsValue: { fontFamily: displayFont, fontSize: 64, lineHeight: 72, color: colors.onPrimary },
+  pointsLabel: { color: colors.onPrimary, fontWeight: '700', fontSize: 12 },
   row: { flexDirection: 'row', gap: space.md },
 });

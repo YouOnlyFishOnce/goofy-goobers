@@ -54,7 +54,6 @@ export default function PreferencesScreen() {
         <Card style={styles.list}>
           {data.categories.map((c) => (
             <View key={c.slug} style={styles.row}>
-              <Text style={styles.emoji}>{c.emoji}</Text>
               <Text style={styles.label}>{c.name}</Text>
               <Switch
                 value={data.preferences.categories.includes(c.slug)}
@@ -91,6 +90,5 @@ const styles = StyleSheet.create({
   help: { color: colors.muted, fontSize: 14 },
   list: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  emoji: { fontSize: 22 },
-  label: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.ink },
+  label: { flex: 1, fontSize: 15, color: colors.ink },
 });

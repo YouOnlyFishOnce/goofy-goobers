@@ -7,7 +7,7 @@ import { getFriends, respondFriendRequest } from '@/lib/api';
 import { useMe } from '@/lib/auth';
 import type { FriendRow } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
-import { colors, space } from '@/theme';
+import { colors, displayFont, space } from '@/theme';
 
 export default function Friends() {
   const { userId } = useMe();
@@ -62,7 +62,7 @@ export default function Friends() {
       <View style={styles.section}>
         <SectionTitle>Friends</SectionTitle>
         {friends.length === 0 ? (
-          <Empty emoji="🫂" title="No friends yet" body="After someone scans your code (or you scan theirs), send them a friend request." />
+          <Empty title="No friends yet" body="After someone scans your code (or you scan theirs), send them a friend request." />
         ) : (
           friends.map((row) => (
             <Card key={row.user_id} style={styles.card} onPress={() => router.push(`/user/${row.user_id}`)}>
@@ -80,7 +80,7 @@ export default function Friends() {
               <View style={styles.stats}>
                 <Text style={styles.stat}>✅ {row.completed_count ?? 0} completed</Text>
                 <Text style={styles.stat}>
-                  {row.top_category_emoji ?? '⭐'} {row.top_category_name ?? 'No favorite yet'}
+                  {row.top_category_name ?? 'No favorite yet'}
                 </Text>
                 <Text style={styles.stat}>🤝 {row.connections_count ?? 0} connections</Text>
               </View>
@@ -111,10 +111,10 @@ const styles = StyleSheet.create({
   section: { gap: space.md },
   card: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  name: { fontSize: 16, fontWeight: '800', color: colors.ink },
+  name: { fontSize: 16, fontWeight: '600', color: colors.ink },
   meta: { fontSize: 13, color: colors.muted },
   points: { alignItems: 'center' },
-  pointsValue: { fontSize: 20, fontWeight: '900', color: colors.primary },
+  pointsValue: { fontFamily: displayFont, fontSize: 24, lineHeight: 28, color: colors.primary },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   stat: { fontSize: 13, color: colors.ink, fontWeight: '600' },
 });
