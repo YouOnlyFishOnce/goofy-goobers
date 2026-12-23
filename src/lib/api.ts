@@ -1,3 +1,4 @@
+import { photoUrls } from './photos';
 import { supabase } from './supabase';
 import type {
   Attempt,
@@ -189,7 +190,9 @@ export async function getFriendCompletions(objectiveId: string) {
       .order('completed_at', { ascending: false }),
   );
   const seen = new Set<string>();
-  return rows.filter((a) => !seen.has(a.user_id) && seen.add(a.user_id));
+  const latest = rows.filter((a) => !seen.has(a.user_id) && seen.add(a.user_id));
+  const urls = await photoUrls(latest.flatMap((a) => (a.photo_path ? [a.photo_path] : []))).catch(() => ({}) as Record<string, string>);
+  return latest.map((a) => ({ ...a, photo_url: a.photo_path ? (urls[a.photo_path] ?? null) : null }));
 }
 
 // Friends

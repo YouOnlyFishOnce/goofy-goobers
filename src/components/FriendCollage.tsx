@@ -1,15 +1,17 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { StarMark } from '@/components/StarMark';
 import { timeAgo } from '@/lib/format';
 import type { AttemptWithDetails } from '@/lib/types';
 import { colors, displayFont, space } from '@/theme';
 
+type Completion = AttemptWithDetails & { photo_url: string | null };
+
 const TILE_TONES = [colors.accentSoft, '#E6DCCF', '#D9E2EE', '#EDE2D6'];
 
 /** Collage of friends who finished an objective; one tile per friend. */
-export function FriendCollage({ completions, objectiveTitle }: { completions: AttemptWithDetails[]; objectiveTitle: string }) {
+export function FriendCollage({ completions, objectiveTitle }: { completions: Completion[]; objectiveTitle: string }) {
   if (!completions.length) {
     return (
       <View style={styles.empty}>
@@ -41,7 +43,7 @@ export function FriendCollage({ completions, objectiveTitle }: { completions: At
   );
 }
 
-function Tile({ attempt, index, size }: { attempt: AttemptWithDetails; index: number; size: 'large' | 'single' | 'small' }) {
+function Tile({ attempt, index, size }: { attempt: Completion; index: number; size: 'large' | 'single' | 'small' }) {
   const name = attempt.doer?.display_name ?? 'A friend';
   const big = size !== 'small';
   return (
@@ -56,8 +58,12 @@ function Tile({ attempt, index, size }: { attempt: AttemptWithDetails; index: nu
         pressed && styles.pressed,
       ]}
     >
-      <Text style={big ? styles.emojiLarge : styles.emoji}>{attempt.doer?.avatar_emoji ?? '🤪'}</Text>
-      <View style={styles.caption}>
+      {attempt.photo_url ? (
+        <Image source={{ uri: attempt.photo_url }} style={styles.photo} accessibilityLabel={`${name}'s photo`} />
+      ) : (
+        <Text style={big ? styles.emojiLarge : styles.emoji}>{attempt.doer?.avatar_emoji ?? '🤪'}</Text>
+      )}
+      <View style={[styles.caption, attempt.photo_url ? styles.captionOnPhoto : styles.captionWide]}>
         <Text style={styles.name} numberOfLines={1}>
           {name}
         </Text>
@@ -77,7 +83,10 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   emoji: { fontSize: 30 },
   emojiLarge: { fontSize: 64 },
-  caption: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm },
+  photo: { ...StyleSheet.absoluteFill },
+  caption: { position: 'absolute', left: space.sm, bottom: space.sm },
+  captionWide: { right: space.sm },
+  captionOnPhoto: { maxWidth: '85%', backgroundColor: colors.surface, paddingHorizontal: 6, paddingVertical: 3 },
   name: { fontSize: 12, fontWeight: '700', color: colors.ink },
   when: { fontSize: 11, color: colors.muted },
   more: { width: '47%', aspectRatio: 1, backgroundColor: colors.accent },

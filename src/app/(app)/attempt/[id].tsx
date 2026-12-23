@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
+import { AttemptPhoto } from '@/components/AttemptPhoto';
 import { FriendAction } from '@/components/FriendAction';
 import { Avatar, Badge, Button, Card, ErrorText, Loading, Meta } from '@/components/ui';
 import { abandonAttempt, getAttempt, getAttemptQr, setAttemptTogether } from '@/lib/api';
@@ -154,6 +155,8 @@ export default function AttemptScreen() {
           {attempt.completed_at ? <Text style={[styles.expiry, styles.doneHint]}>{timeAgo(attempt.completed_at)}</Text> : null}
         </Card>
       ) : null}
+
+      <AttemptPhoto attempt={attempt} isMine={isMine} onChange={(photo_path) => setAttempt({ ...attempt, photo_path })} />
 
       {attempt.status === 'completed' && other && other.id !== userId && (isMine || attempt.scanner_id === userId) ? (
         <Card style={styles.otherCard}>

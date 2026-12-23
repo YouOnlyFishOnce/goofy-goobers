@@ -46,6 +46,7 @@ export type Attempt = {
   completion_mode: CompletionMode | null;
   doer_points: number | null;
   scanner_points: number | null;
+  photo_path: string | null;
 };
 
 export type AttemptWithDetails = Attempt & {
