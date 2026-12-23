@@ -3,13 +3,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { StarMark } from '@/components/StarMark';
+import { PatchBadge } from '@/components/Scenery';
 import { StatGrid } from '@/components/StatGrid';
-import { Avatar, Button, Card, Chip, ErrorText, Field, Loading, Meta, Screen } from '@/components/ui';
+import { Avatar, Button, Card, Chip, ErrorText, Field, Loading, Meta, PointsPatch, Screen } from '@/components/ui';
 import { getStats, updateProfile } from '@/lib/api';
 import { useAuth, useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/useLoad';
-import { colors, displayFont, fonts, space } from '@/theme';
+import { colors, fonts, space } from '@/theme';
 
 const AVATARS = ['🤪', '😎', '🦄', '🐸', '🦖', '🐙', '👽', '🤠', '🧙', '🐼', '🍕', '🌈'];
 
@@ -65,7 +65,7 @@ export default function Profile() {
       >
         <View style={styles.hero}>
           <View style={styles.heroTop}>
-            <StarMark size={26} />
+            <PatchBadge width={64} />
             <Avatar emoji={profile?.avatar_emoji ?? '🤪'} size={44} />
           </View>
           <View style={styles.metaRow}>
@@ -81,10 +81,7 @@ export default function Profile() {
           <Loading />
         ) : stats ? (
           <>
-            <View style={styles.points}>
-              <Text style={styles.pointsLabel}>Total points</Text>
-              <Text style={styles.pointsValue}>{stats.total_points}</Text>
-            </View>
+            <PointsPatch value={stats.total_points} note={`${stats.completed_count} objectives completed`} />
             <StatGrid stats={stats} />
           </>
         ) : null}
@@ -128,9 +125,6 @@ const styles = StyleSheet.create({
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   metaRow: { flexDirection: 'row', gap: space.xxl },
   name: { ...fonts.display, fontSize: 64, lineHeight: 70, textTransform: 'lowercase' },
-  points: { backgroundColor: colors.primary, padding: space.lg, paddingTop: space.xl },
-  pointsValue: { fontFamily: displayFont, fontSize: 72, lineHeight: 80, color: colors.onPrimary },
-  pointsLabel: { color: colors.onPrimary, fontWeight: '700', fontSize: 12 },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',

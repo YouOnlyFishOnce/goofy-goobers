@@ -4,11 +4,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FriendAction } from '@/components/FriendAction';
 import { StatGrid } from '@/components/StatGrid';
-import { Avatar, Button, Card, ErrorText, Loading, Meta } from '@/components/ui';
+import { Avatar, Button, Card, ErrorText, Loading, Meta, PointsPatch } from '@/components/ui';
 import { getFriendship, getProfile, getStats, removeFriend } from '@/lib/api';
 import { useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/useLoad';
-import { colors, displayFont, fonts, space } from '@/theme';
+import { colors, fonts, space } from '@/theme';
 
 export default function UserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -49,10 +49,7 @@ export default function UserScreen() {
 
       {stats ? (
         <>
-          <View style={styles.points}>
-            <Text style={styles.pointsLabel}>Total points</Text>
-            <Text style={styles.pointsValue}>{stats.total_points}</Text>
-          </View>
+          <PointsPatch value={stats.total_points} />
           <StatGrid stats={stats} />
         </>
       ) : (
@@ -87,8 +84,5 @@ const styles = StyleSheet.create({
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   name: { ...fonts.display, fontSize: 56, lineHeight: 62, textTransform: 'lowercase' },
   meta: { color: colors.muted },
-  points: { backgroundColor: colors.primary, padding: space.lg, paddingTop: space.xl },
-  pointsValue: { fontFamily: displayFont, fontSize: 64, lineHeight: 72, color: colors.onPrimary },
-  pointsLabel: { color: colors.onPrimary, fontWeight: '700', fontSize: 12 },
   row: { flexDirection: 'row', gap: space.md },
 });

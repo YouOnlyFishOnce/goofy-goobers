@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { FeedItem } from '@/components/FeedItem';
+import { Landscape } from '@/components/Scenery';
 import { Button, Empty, ErrorText, Header, IconButton, Loading, Screen } from '@/components/ui';
 import { getFeed } from '@/lib/api';
 import { useMe } from '@/lib/auth';
@@ -39,6 +40,7 @@ export default function Home() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={colors.primary} />}
           ListHeaderComponent={
             <View style={styles.notices}>
+              <Landscape height={150} style={styles.scene} />
               <ErrorText message={error} />
               {mine ? (
                 <Pressable onPress={() => router.push(`/attempt/${mine.id}`)} style={styles.notice}>
@@ -75,6 +77,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { padding: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
   notices: { gap: space.md, marginBottom: space.md },
+  scene: { marginHorizontal: -space.lg },
   notice: {
     flexDirection: 'row',
     alignItems: 'center',

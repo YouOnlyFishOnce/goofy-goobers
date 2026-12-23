@@ -10,7 +10,7 @@ import { useMe } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
 import { completionUrl } from '@/lib/qr';
 import type { AttemptWithDetails } from '@/lib/types';
-import { colors, displayFont, fonts, space } from '@/theme';
+import { colors, displayFont, fonts, radius, space } from '@/theme';
 
 const POLL_MS = 3000;
 
@@ -194,7 +194,14 @@ const styles = StyleSheet.create({
   qr: { padding: space.md, borderWidth: 1, borderColor: colors.accent, minHeight: 252, minWidth: 252, alignItems: 'center', justifyContent: 'center' },
   togetherCard: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   row: { flexDirection: 'row', gap: space.md },
-  done: { alignItems: 'center', gap: space.sm, backgroundColor: colors.primary, borderColor: colors.primary },
+  done: {
+    alignItems: 'center',
+    gap: space.sm,
+    backgroundColor: colors.ember,
+    borderColor: colors.ember,
+    borderTopLeftRadius: radius.patch,
+    borderTopRightRadius: radius.patch,
+  },
   doneTitle: { fontFamily: displayFont, fontSize: 44, lineHeight: 50, color: colors.onPrimary },
   donePoints: { fontSize: 18, fontWeight: '700', color: colors.onPrimary },
   doneHint: { color: colors.onPrimary, opacity: 0.85 },
