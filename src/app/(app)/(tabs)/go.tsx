@@ -7,6 +7,7 @@ import { ObjectiveCard } from '@/components/ObjectiveCard';
 import { Badge, Button, Card, Chip, Empty, ErrorText, Header, IconButton, Loading, Screen, SectionTitle } from '@/components/ui';
 import {
   getCurrentAttempt,
+  getMixEpoch,
   getPreferences,
   getStats,
   listCategories,
@@ -16,6 +17,7 @@ import {
 } from '@/lib/api';
 import { pickAssortment } from '@/lib/assortment';
 import { useMe } from '@/lib/auth';
+import { readMix, writeMix } from '@/lib/mixStore';
 import { timeAgo } from '@/lib/format';
 import type { Objective } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
@@ -33,14 +35,15 @@ type Sort = keyof typeof SORTS;
 export default function Go() {
   const { userId } = useMe();
   const { data, error, loading, refreshing, reload, setData } = useLoad(async () => {
-    const [objectives, categories, preferences, current, stats] = await Promise.all([
+    const [objectives, categories, preferences, current, stats, mixEpoch] = await Promise.all([
       listObjectives(),
       listCategories(),
       getPreferences(),
       getCurrentAttempt(userId),
       getStats(userId),
+      getMixEpoch(userId),
     ]);
-    return { objectives, categories, preferences, current, topCategory: stats?.top_category ?? null };
+    return { objectives, categories, preferences, current, topCategory: stats?.top_category ?? null, mixEpoch };
   }, [userId]);
 
   const [query, setQuery] = useState('');
@@ -61,7 +64,7 @@ export default function Go() {
   // With no search, filter or sort applied, the list is a random mix picked for this user
   // that grows 20 at a time; any filter switches to browsing every matching objective.
   const browsingMix = !query.trim() && !category && sort === 'recommended' && !favoritesOnly && !showHidden;
-  const [mix, setMix] = useState<{ source?: Objective[]; ids: string[] }>({ ids: [] });
+  const [mix, setMix] = useState<{ epoch?: string; ids: string[] }>({ ids: [] });
   const mixPool = (exclude: Set<string>) => {
     if (!data) return [];
     const prefs = data.preferences;
@@ -75,11 +78,18 @@ export default function Go() {
       topCategory: data.topCategory,
     }).map((o) => o.id);
   };
-  if (data && mix.source !== data.objectives) {
-    setMix({ source: data.objectives, ids: pickMore(new Set()) });
+  if (data && mix.epoch !== data.mixEpoch) {
+    const ids = readMix(userId, data.mixEpoch) ?? pickMore(new Set());
+    writeMix(userId, data.mixEpoch, ids);
+    setMix({ epoch: data.mixEpoch, ids });
   }
   const mixRemaining = data ? mixPool(new Set(mix.ids)).length : 0;
-  const findMore = () => setMix({ ...mix, ids: [...mix.ids, ...pickMore(new Set(mix.ids))] });
+  const findMore = () => {
+    if (!data) return;
+    const ids = [...mix.ids, ...pickMore(new Set(mix.ids))];
+    writeMix(userId, data.mixEpoch, ids);
+    setMix({ ...mix, ids });
+  };
 
   const activeFilters = (category ? 1 : 0) + (sort !== 'recommended' ? 1 : 0) + (favoritesOnly ? 1 : 0) + (showHidden ? 1 : 0);
 
@@ -92,7 +102,7 @@ export default function Go() {
     if (!data || !ranked.prefs) return [];
     if (browsingMix) {
       const byId = new Map(data.objectives.map((o) => [o.id, o]));
-      return mix.ids.flatMap((id) => byId.get(id) ?? []);
+      return mix.ids.flatMap((id) => (ranked.prefs?.[id] === 'hidden' ? [] : (byId.get(id) ?? [])));
     }
     const prefs = ranked.prefs;
     const q = query.trim().toLowerCase();
