@@ -70,6 +70,7 @@ export default function Home() {
               <>
                 {showGroup ? (
                   <View style={[styles.group, index > 0 && styles.groupSpaced]}>
+                    <View style={styles.groupBar} />
                     <Text style={styles.groupLabel}>{group}</Text>
                     <View style={styles.groupBar} />
                   </View>
