@@ -35,5 +35,5 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   label: { flex: 1, color: colors.ink, fontSize: 14 },
-  value: { fontWeight: '700', color: colors.ember, fontSize: 14 },
+  value: { fontWeight: '700', color: colors.primary, fontSize: 14 },
 });

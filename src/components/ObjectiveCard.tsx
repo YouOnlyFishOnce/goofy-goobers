@@ -53,6 +53,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '600', color: colors.ink },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 4 },
   right: { alignItems: 'flex-end' },
-  points: { fontFamily: displayFont, fontSize: 26, lineHeight: 30, color: colors.ember },
+  points: { fontFamily: displayFont, fontSize: 26, lineHeight: 30, color: colors.primary },
   pointsLabel: { fontSize: 11, color: colors.muted },
 });

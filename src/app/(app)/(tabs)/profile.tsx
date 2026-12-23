@@ -3,9 +3,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { PatchBadge } from '@/components/Scenery';
+import { StarMark } from '@/components/StarMark';
 import { StatGrid } from '@/components/StatGrid';
-import { Avatar, Button, Card, Chip, ErrorText, Field, Loading, Meta, PointsPatch, Screen } from '@/components/ui';
+import { Avatar, Button, Card, Chip, ErrorText, Field, Loading, Meta, PointsBlock, Screen } from '@/components/ui';
 import { getStats, updateProfile } from '@/lib/api';
 import { useAuth, useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/useLoad';
@@ -65,7 +65,7 @@ export default function Profile() {
       >
         <View style={styles.hero}>
           <View style={styles.heroTop}>
-            <PatchBadge width={64} />
+            <StarMark size={26} />
             <Avatar emoji={profile?.avatar_emoji ?? '🤪'} size={44} />
           </View>
           <View style={styles.metaRow}>
@@ -81,7 +81,7 @@ export default function Profile() {
           <Loading />
         ) : stats ? (
           <>
-            <PointsPatch value={stats.total_points} note={`${stats.completed_count} objectives completed`} />
+            <PointsBlock value={stats.total_points} note={`${stats.completed_count} objectives completed`} />
             <StatGrid stats={stats} />
           </>
         ) : null}

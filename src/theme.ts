@@ -10,10 +10,6 @@ export const colors = {
   accentSoft: '#DFE5EC',
   onPrimary: '#F8F2EA',
   ember: '#B65A28',
-  emberDark: '#8A3F1C',
-  peach: '#F0CFAE',
-  haze: '#A9B9D0',
-  ridge: '#6F8BB0',
   success: '#B65A28',
   successSoft: '#F3E1D2',
   warning: '#8A6A2F',
@@ -21,10 +17,7 @@ export const colors = {
   danger: '#A6402F',
 };
 
-/** Banded dusk sky used by the trail-patch shapes, top to bottom. */
-export const duskStripes = [colors.accent, colors.primary, '#8FB0D6', colors.peach];
-
-export const radius = { sm: 2, md: 3, lg: 4, patch: 14, pill: 999 };
+export const radius = { sm: 2, md: 3, lg: 4, pill: 999 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 
 export const displayFont = 'Anton_400Regular';

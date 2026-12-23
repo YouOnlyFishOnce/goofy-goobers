@@ -2,7 +2,7 @@ import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Landscape, Ridge } from '@/components/Scenery';
+import { Ridge } from '@/components/Scenery';
 import { StarMark } from '@/components/StarMark';
 import { Button, ErrorText, Field, Loading, Meta, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -65,12 +65,14 @@ export default function Welcome() {
               <Meta label="Get" value="Vouched for" />
               <Meta label="Make" value="Friends" />
             </View>
-            <Landscape height={200} style={styles.scene} />
             <View>
               <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
-                goofy goobers
+                goofy
               </Text>
-              <Ridge />
+              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
+                goobers
+              </Text>
+              <Ridge style={styles.ridge} />
               <Text style={styles.tagline}>Small dares, done in public. Someone scans your code - you both score.</Text>
             </View>
           </View>
@@ -152,8 +154,8 @@ const styles = StyleSheet.create({
   hero: { gap: space.lg },
   marks: { flexDirection: 'row', justifyContent: 'space-between' },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  scene: { marginHorizontal: -space.xl },
-  title: { ...fonts.display, fontSize: 54, lineHeight: 60 },
+  title: { ...fonts.display, fontSize: 92, lineHeight: 96, marginBottom: -8 },
+  ridge: { marginTop: space.sm },
   tagline: { color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: space.sm },
   form: { gap: space.lg },
   tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.ink },

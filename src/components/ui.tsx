@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { PatchStripes, Ridge } from '@/components/Scenery';
+import { Ridge } from '@/components/Scenery';
 import { StarMark } from '@/components/StarMark';
 import { colors, displayFont, fonts, radius, space } from '@/theme';
 
@@ -135,11 +135,10 @@ export function Badge({ label, tone = 'accent' }: { label: string; tone?: 'accen
   );
 }
 
-/** Burnt-orange trail patch holding a big points total. */
-export function PointsPatch({ value, label = 'Total points', note }: { value: number | string; label?: string; note?: string }) {
+/** Solid block holding a big points total. */
+export function PointsBlock({ value, label = 'Total points', note }: { value: number | string; label?: string; note?: string }) {
   return (
-    <View style={styles.pointsPatch}>
-      <PatchStripes width={16} />
+    <View style={styles.pointsBlock}>
       <View style={styles.pointsBody}>
         <View style={styles.flex}>
           <Text style={styles.pointsLabel}>{label} -</Text>
@@ -270,27 +269,10 @@ const styles = StyleSheet.create({
   chipSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
   chipText: { fontSize: 13, fontWeight: '500', color: colors.ink },
   chipTextSelected: { color: colors.onPrimary },
-  badge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    borderBottomLeftRadius: radius.sm,
-    borderBottomRightRadius: radius.sm,
-    borderWidth: 1,
-  },
+  badge: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.sm, borderWidth: 1 },
   badgeText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
   flex: { flex: 1 },
-  pointsPatch: {
-    flexDirection: 'row',
-    backgroundColor: colors.ember,
-    borderTopLeftRadius: radius.patch,
-    borderTopRightRadius: radius.patch,
-    borderBottomLeftRadius: radius.sm,
-    borderBottomRightRadius: radius.sm,
-    overflow: 'hidden',
-  },
+  pointsBlock: { flexDirection: 'row', backgroundColor: colors.primary },
   pointsBody: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', padding: space.lg, paddingTop: space.xl, gap: space.md },
   pointsLabel: { color: colors.onPrimary, fontWeight: '700', fontSize: 12 },
   pointsNote: { color: colors.onPrimary, opacity: 0.85, fontSize: 12, marginTop: 2 },

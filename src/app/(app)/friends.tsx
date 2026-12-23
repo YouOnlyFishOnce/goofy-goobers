@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '600', color: colors.ink },
   meta: { fontSize: 13, color: colors.muted },
   points: { alignItems: 'center' },
-  pointsValue: { fontFamily: displayFont, fontSize: 24, lineHeight: 28, color: colors.ember },
+  pointsValue: { fontFamily: displayFont, fontSize: 24, lineHeight: 28, color: colors.primary },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   stat: { fontSize: 13, color: colors.ink, fontWeight: '600' },
 });

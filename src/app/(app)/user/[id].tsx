@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FriendAction } from '@/components/FriendAction';
 import { StatGrid } from '@/components/StatGrid';
-import { Avatar, Button, Card, ErrorText, Loading, Meta, PointsPatch } from '@/components/ui';
+import { Avatar, Button, Card, ErrorText, Loading, Meta, PointsBlock } from '@/components/ui';
 import { getFriendship, getProfile, getStats, removeFriend } from '@/lib/api';
 import { useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/useLoad';
@@ -49,7 +49,7 @@ export default function UserScreen() {
 
       {stats ? (
         <>
-          <PointsPatch value={stats.total_points} />
+          <PointsBlock value={stats.total_points} />
           <StatGrid stats={stats} />
         </>
       ) : (

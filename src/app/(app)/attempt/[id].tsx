@@ -10,7 +10,7 @@ import { useMe } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
 import { completionUrl } from '@/lib/qr';
 import type { AttemptWithDetails } from '@/lib/types';
-import { colors, displayFont, fonts, radius, space } from '@/theme';
+import { colors, displayFont, fonts, space } from '@/theme';
 
 const POLL_MS = 3000;
 
@@ -197,10 +197,8 @@ const styles = StyleSheet.create({
   done: {
     alignItems: 'center',
     gap: space.sm,
-    backgroundColor: colors.ember,
-    borderColor: colors.ember,
-    borderTopLeftRadius: radius.patch,
-    borderTopRightRadius: radius.patch,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   doneTitle: { fontFamily: displayFont, fontSize: 44, lineHeight: 50, color: colors.onPrimary },
   donePoints: { fontSize: 18, fontWeight: '700', color: colors.onPrimary },
