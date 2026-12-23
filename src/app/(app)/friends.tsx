@@ -3,20 +3,25 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar, Button, Card, Empty, ErrorText, Loading, SectionTitle } from '@/components/ui';
-import { getFriends, respondFriendRequest } from '@/lib/api';
+import { getFriends, getIncomingChallenges, respondChallenge, respondFriendRequest, type IncomingChallenge } from '@/lib/api';
 import { useMe } from '@/lib/auth';
+import { timeAgo } from '@/lib/format';
 import type { FriendRow } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 import { colors, displayFont, space } from '@/theme';
 
 export default function Friends() {
   const { userId } = useMe();
-  const { data, error, loading, refreshing, reload } = useLoad(() => getFriends(), [userId]);
+  const { data, error, loading, refreshing, reload } = useLoad(async () => {
+    const [friends, challenges] = await Promise.all([getFriends(), getIncomingChallenges(userId)]);
+    return { friends, challenges };
+  }, [userId]);
   const [actionError, setActionError] = useState<string | null>(null);
 
   if (loading) return <Loading />;
 
-  const rows = data ?? [];
+  const rows = data?.friends ?? [];
+  const challenges = data?.challenges ?? [];
   const incoming = rows.filter((r) => r.status === 'pending' && !r.requested_by_me);
   const outgoing = rows.filter((r) => r.status === 'pending' && r.requested_by_me);
   const friends = rows.filter((r) => r.status === 'accepted');
@@ -31,12 +36,52 @@ export default function Friends() {
     }
   };
 
+  const answer = async (challenge: IncomingChallenge, accept: boolean) => {
+    setActionError(null);
+    try {
+      await respondChallenge(challenge.id, accept);
+      if (accept) router.push(`/objective/${challenge.objective_id}`);
+      else reload();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   return (
     <ScrollView
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={colors.primary} />}
     >
       <ErrorText message={error ?? actionError} />
+
+      {challenges.length > 0 ? (
+        <View style={styles.section}>
+          <SectionTitle>Challenges</SectionTitle>
+          {challenges.map((c) => (
+            <Card key={c.id} style={[styles.card, styles.challenge]}>
+              <View style={styles.row}>
+                <Avatar emoji={c.challenger?.avatar_emoji ?? '🤪'} />
+                <View style={styles.flex}>
+                  <Text style={styles.meta}>
+                    {c.challenger?.display_name ?? 'A friend'} challenged you · {timeAgo(c.created_at)}
+                  </Text>
+                  <Text style={styles.challengeTitle}>{c.objective?.title ?? 'An objective'}</Text>
+                </View>
+                {c.objective ? (
+                  <View style={styles.points}>
+                    <Text style={styles.pointsValue}>{c.objective.base_points}</Text>
+                    <Text style={styles.meta}>pts</Text>
+                  </View>
+                ) : null}
+              </View>
+              <View style={styles.row}>
+                <Button title="Take it on" style={styles.flex} onPress={() => answer(c, true)} />
+                <Button title="Not now" variant="ghost" style={styles.flex} onPress={() => answer(c, false)} />
+              </View>
+            </Card>
+          ))}
+        </View>
+      ) : null}
 
       {incoming.length > 0 ? (
         <View style={styles.section}>
@@ -110,6 +155,8 @@ const styles = StyleSheet.create({
   content: { padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
   section: { gap: space.md },
   card: { gap: space.md },
+  challenge: { borderLeftWidth: 3, borderLeftColor: colors.ember },
+  challengeTitle: { fontSize: 17, fontWeight: '700', color: colors.ink, marginTop: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   name: { fontSize: 16, fontWeight: '600', color: colors.ink },
   meta: { fontSize: 13, color: colors.muted },

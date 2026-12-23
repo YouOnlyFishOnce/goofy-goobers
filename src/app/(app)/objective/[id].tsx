@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ChallengeFriends } from '@/components/ChallengeFriends';
 import { FriendCollage } from '@/components/FriendCollage';
 import { PointsBreakdown } from '@/components/PointsBreakdown';
 import { Button, Card, ErrorText, Loading, Meta } from '@/components/ui';
@@ -119,6 +120,8 @@ export default function ObjectiveDetail() {
       ) : (
         <Button title="Start objective" onPress={start} loading={busy} disabled={!objective.is_active} />
       )}
+
+      {objective.is_active ? <ChallengeFriends userId={userId} objectiveId={objective.id} /> : null}
 
       <View style={styles.friends}>
         <Text style={styles.friendsTitle}>

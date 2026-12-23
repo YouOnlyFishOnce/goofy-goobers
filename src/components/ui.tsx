@@ -90,16 +90,31 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading,
   );
 }
 
-export function IconButton({ onPress, children, label }: { onPress: () => void; children: ReactNode; label: string }) {
+export function IconButton({
+  onPress,
+  children,
+  label,
+  badge = 0,
+}: {
+  onPress: () => void;
+  children: ReactNode;
+  label: string;
+  badge?: number;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={badge ? `${label}, ${badge} new` : label}
       onPress={onPress}
       hitSlop={10}
       style={({ pressed }) => [styles.iconButton, pressed && styles.buttonPressed]}
     >
       {children}
+      {badge ? (
+        <View style={styles.badgeDot}>
+          <Text style={styles.badgeDotText}>{badge > 9 ? '9+' : badge}</Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -251,6 +266,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  badgeDot: {
+    position: 'absolute',
+    top: 2,
+    right: 0,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.ember,
+    borderWidth: 2,
+    borderColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeDotText: { color: colors.onPrimary, fontSize: 10, fontWeight: '700', lineHeight: 12 },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.sm,

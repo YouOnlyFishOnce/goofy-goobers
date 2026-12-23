@@ -4,7 +4,7 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 
 import { FeedItem } from '@/components/FeedItem';
 import { Button, Empty, ErrorText, Header, IconButton, Loading, Screen } from '@/components/ui';
-import { getFeed } from '@/lib/api';
+import { getFeed, getFriendsNotificationCount } from '@/lib/api';
 import { useMe } from '@/lib/auth';
 import { plural } from '@/lib/format';
 import { useLoad } from '@/lib/useLoad';
@@ -12,9 +12,12 @@ import { colors, radius, space } from '@/theme';
 
 export default function Home() {
   const { userId } = useMe();
-  const { data, error, loading, refreshing, reload } = useLoad(() => getFeed(), [userId]);
+  const { data, error, loading, refreshing, reload } = useLoad(async () => {
+    const [feed, notifications] = await Promise.all([getFeed(), getFriendsNotificationCount(userId).catch(() => 0)]);
+    return { feed, notifications };
+  }, [userId]);
 
-  const feed = data ?? [];
+  const feed = data?.feed ?? [];
   const mine = feed.find((a) => a.user_id === userId && a.status === 'in_progress');
   const othersInProgress = feed.filter((a) => a.user_id !== userId && a.status === 'in_progress').length;
 
@@ -24,7 +27,7 @@ export default function Home() {
         big
         title="Goofy Goobers"
         right={
-          <IconButton label="Friends" onPress={() => router.push('/friends')}>
+          <IconButton label="Friends" badge={data?.notifications ?? 0} onPress={() => router.push('/friends')}>
             <Ionicons name="people-outline" size={22} color={colors.ink} />
           </IconButton>
         }

@@ -4,6 +4,7 @@ import type {
   Attempt,
   AttemptWithDetails,
   Category,
+  Challenge,
   CompletionResult,
   FriendRow,
   Friendship,
@@ -11,6 +12,7 @@ import type {
   ObjectivePref,
   Profile,
   ProfileStats,
+  ProfileSummary,
   PublicAttempt,
   ScoringConfig,
 } from './types';
@@ -193,6 +195,52 @@ export async function getFriendCompletions(objectiveId: string) {
   const latest = rows.filter((a) => !seen.has(a.user_id) && seen.add(a.user_id));
   const urls = await photoUrls(latest.flatMap((a) => (a.photo_path ? [a.photo_path] : []))).catch(() => ({}) as Record<string, string>);
   return latest.map((a) => ({ ...a, photo_url: a.photo_path ? (urls[a.photo_path] ?? null) : null }));
+}
+
+// Challenges
+
+export type IncomingChallenge = Challenge & { challenger: ProfileSummary | null; objective: Objective | null };
+
+export async function getIncomingChallenges(userId: string) {
+  return unwrap<IncomingChallenge[]>(
+    await supabase
+      .from('challenges')
+      .select('*, challenger:profiles!challenges_challenger_id_fkey (id, username, display_name, avatar_emoji), objective:objectives (*)')
+      .eq('challengee_id', userId)
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false }),
+  );
+}
+
+/** Friends this user has an open challenge with for one objective. */
+export async function getSentChallengeIds(userId: string, objectiveId: string) {
+  const rows = unwrap<Pick<Challenge, 'challengee_id'>[]>(
+    await supabase
+      .from('challenges')
+      .select('challengee_id')
+      .eq('challenger_id', userId)
+      .eq('objective_id', objectiveId)
+      .eq('status', 'pending'),
+  );
+  return new Set(rows.map((r) => r.challengee_id));
+}
+
+export async function sendChallenge(friendId: string, objectiveId: string) {
+  return unwrap<Challenge>(await supabase.rpc('send_challenge', { p_friend: friendId, p_objective_id: objectiveId }));
+}
+
+export async function respondChallenge(challengeId: string, accept: boolean) {
+  return unwrap<Challenge>(await supabase.rpc('respond_challenge', { p_challenge_id: challengeId, p_accept: accept }));
+}
+
+/** Open challenges plus incoming friend requests: what the friends button flags. */
+export async function getFriendsNotificationCount(userId: string) {
+  const [challenges, friends] = await Promise.all([
+    supabase.from('challenges').select('id', { count: 'exact', head: true }).eq('challengee_id', userId).eq('status', 'pending'),
+    getFriends(),
+  ]);
+  if (challenges.error) throw new Error(challenges.error.message);
+  return (challenges.count ?? 0) + friends.filter((f) => f.status === 'pending' && !f.requested_by_me).length;
 }
 
 // Friends
