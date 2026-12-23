@@ -1,14 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { StarMark } from '@/components/StarMark';
 import { StatGrid } from '@/components/StatGrid';
-import { Avatar, Button, Card, Chip, ErrorText, Field, Loading, Screen } from '@/components/ui';
+import { Avatar, Button, Card, Chip, ErrorText, Field, Loading, Meta, PointsBlock, Screen } from '@/components/ui';
 import { getStats, updateProfile } from '@/lib/api';
 import { useAuth, useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/useLoad';
-import { colors, space } from '@/theme';
+import { colors, fonts, space } from '@/theme';
 
 const AVATARS = ['🤪', '😎', '🦄', '🐸', '🦖', '🐙', '👽', '🤠', '🧙', '🐼', '🍕', '🌈'];
 
@@ -63,20 +64,24 @@ export default function Profile() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={colors.primary} />}
       >
         <View style={styles.hero}>
-          <Avatar emoji={profile?.avatar_emoji ?? '🤪'} size={88} />
-          <Text style={styles.name}>{profile?.display_name ?? '…'}</Text>
-          <Text style={styles.username}>@{profile?.username}</Text>
-          {profile?.role === 'admin' ? <Text style={styles.admin}>Admin</Text> : null}
+          <View style={styles.heroTop}>
+            <StarMark size={26} />
+            <Avatar emoji={profile?.avatar_emoji ?? '🤪'} size={44} />
+          </View>
+          <View style={styles.metaRow}>
+            <Meta label="Goober" value={`@${profile?.username ?? ''}`} />
+            <Meta label="Role" value={profile?.role === 'admin' ? 'Admin' : 'Member'} />
+          </View>
+          <Text style={styles.name} numberOfLines={2} adjustsFontSizeToFit>
+            {profile?.display_name ?? '…'}
+          </Text>
         </View>
 
         {loading ? (
           <Loading />
         ) : stats ? (
           <>
-            <Card style={styles.points}>
-              <Text style={styles.pointsValue}>{stats.total_points}</Text>
-              <Text style={styles.pointsLabel}>total points</Text>
-            </Card>
+            <PointsBlock value={stats.total_points} note={`${stats.completed_count} objectives completed`} />
             <StatGrid stats={stats} />
           </>
         ) : null}
@@ -100,13 +105,11 @@ export default function Profile() {
           </Card>
         ) : (
           <View style={styles.menu}>
-            <Button title="Edit profile" variant="secondary" onPress={startEditing} icon={<Ionicons name="pencil" size={18} color={colors.accent} />} />
-            <Button title="Objective preferences" variant="secondary" onPress={() => router.push('/preferences')} icon={<Ionicons name="options" size={18} color={colors.accent} />} />
-            <Button title="Past objectives" variant="secondary" onPress={() => router.push('/history')} icon={<Ionicons name="time" size={18} color={colors.accent} />} />
-            <Button title="Friends" variant="secondary" onPress={() => router.push('/friends')} icon={<Ionicons name="people" size={18} color={colors.accent} />} />
-            {profile?.role === 'admin' ? (
-              <Button title="Manage objectives" variant="secondary" onPress={() => router.push('/admin')} icon={<Ionicons name="construct" size={18} color={colors.accent} />} />
-            ) : null}
+            <MenuRow title="Edit profile" onPress={startEditing} />
+            <MenuRow title="Objective preferences" onPress={() => router.push('/preferences')} />
+            <MenuRow title="Past objectives" onPress={() => router.push('/history')} />
+            <MenuRow title="Friends" onPress={() => router.push('/friends')} />
+            {profile?.role === 'admin' ? <MenuRow title="Manage objectives" onPress={() => router.push('/admin')} /> : null}
             <Button title="Sign out" variant="ghost" onPress={signOut} />
           </View>
         )}
@@ -118,16 +121,31 @@ export default function Profile() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  hero: { alignItems: 'center', gap: space.xs, paddingTop: space.lg },
-  name: { fontSize: 26, fontWeight: '900', color: colors.ink, marginTop: space.sm },
-  username: { color: colors.muted, fontWeight: '600' },
-  admin: { color: colors.accent, fontWeight: '800' },
-  points: { alignItems: 'center', backgroundColor: colors.primary, borderColor: colors.primary },
-  pointsValue: { fontSize: 48, fontWeight: '900', color: '#fff' },
-  pointsLabel: { color: '#fff', fontWeight: '700', opacity: 0.9 },
+  hero: { gap: space.lg, paddingTop: space.sm },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  metaRow: { flexDirection: 'row', gap: space.xxl },
+  name: { ...fonts.display, fontSize: 64, lineHeight: 70, textTransform: 'lowercase' },
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: space.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  menuText: { fontSize: 15, color: colors.ink },
   edit: { gap: space.md },
-  fieldLabel: { fontSize: 13, fontWeight: '700', color: colors.muted },
+  fieldLabel: fonts.label,
   avatars: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   row: { flexDirection: 'row', gap: space.md },
-  menu: { gap: space.sm },
+  menu: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.ink },
 });
+
+function MenuRow({ title, onPress }: { title: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.menuRow, pressed && { opacity: 0.6 }]}>
+      <Text style={styles.menuText}>{title}</Text>
+      <Ionicons name="arrow-forward" size={16} color={colors.muted} />
+    </Pressable>
+  );
+}

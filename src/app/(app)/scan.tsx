@@ -78,6 +78,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   permission: { alignItems: 'center', gap: space.md, padding: space.xl },
-  permissionText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
+  permissionText: { color: colors.onPrimary, textAlign: 'center', fontWeight: '600' },
   manual: { gap: space.md },
 });

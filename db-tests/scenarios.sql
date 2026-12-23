@@ -140,3 +140,36 @@ update public.objectives set is_active = false where title = 'Admin test objecti
 select pg_temp.as_user('11111111-1111-4111-8111-111111111111');
 select pg_temp.check((select count(*) from public.objectives where title = 'Admin test objective') = 0, 'inactive objectives hidden from users');
 
+
+-- Attempt photos -----------------------------------------------------------------
+select pg_temp.as_user('11111111-1111-4111-8111-111111111111');
+select pg_temp.check(
+  (public.set_attempt_photo((select v::uuid from t where k = 'a1'), '11111111-1111-4111-8111-111111111111/' || (select v from t where k = 'a1') || '.jpg')).photo_path is not null,
+  'doer attaches a photo to their attempt');
+select pg_temp.fails(format('select public.set_attempt_photo(%L, %L)', (select v from t where k = 'a1'), '22222222-2222-4222-8222-222222222222/x.jpg'), 'photo path must be the doer''s own');
+select pg_temp.fails(format('select public.set_attempt_photo(%L, null)', (select v from t where k = 'a2')), 'no photos on abandoned attempts');
+insert into storage.objects (bucket_id, name) values ('attempt-photos', '11111111-1111-4111-8111-111111111111/' || (select v from t where k = 'a1') || '.jpg');
+select pg_temp.as_user('22222222-2222-4222-8222-222222222222');
+select pg_temp.fails(format('select public.set_attempt_photo(%L, null)', (select v from t where k = 'a1')), 'others cannot change a doer''s photo');
+select pg_temp.fails($$insert into storage.objects (bucket_id, name) values ('attempt-photos', '11111111-1111-4111-8111-111111111111/evil.jpg')$$, 'cannot upload into someone else''s folder');
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'attempt-photos') = 1, 'friends can see a doer''s photo');
+select pg_temp.as_user('33333333-3333-4333-8333-333333333333');
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'attempt-photos') = 0, 'strangers cannot see a doer''s photo');
+
+-- Challenges ---------------------------------------------------------------------
+select pg_temp.as_user('22222222-2222-4222-8222-222222222222');
+insert into t select 'ch1', (public.send_challenge('11111111-1111-4111-8111-111111111111', '00000000-0000-4000-8000-000000000003')).id;
+select pg_temp.check(
+  (public.send_challenge('11111111-1111-4111-8111-111111111111', '00000000-0000-4000-8000-000000000003')).id = (select v::uuid from t where k = 'ch1'),
+  'sending the same challenge again reuses the open one');
+select pg_temp.fails($$select public.send_challenge('22222222-2222-4222-8222-222222222222', '00000000-0000-4000-8000-000000000003')$$, 'cannot challenge yourself');
+select pg_temp.fails($$insert into public.challenges (challenger_id, challengee_id, objective_id) values (auth.uid(), '11111111-1111-4111-8111-111111111111', '00000000-0000-4000-8000-000000000004')$$, 'clients cannot insert challenges directly');
+select pg_temp.fails(format('select public.respond_challenge(%L, true)', (select v from t where k = 'ch1')), 'challenger cannot answer their own challenge');
+select pg_temp.as_user('33333333-3333-4333-8333-333333333333');
+select pg_temp.fails($$select public.send_challenge('11111111-1111-4111-8111-111111111111', '00000000-0000-4000-8000-000000000003')$$, 'only friends can challenge');
+select pg_temp.check((select count(*) from public.challenges) = 0, 'outsiders cannot see challenges');
+select pg_temp.as_user('11111111-1111-4111-8111-111111111111');
+select pg_temp.check((select count(*) from public.challenges where status = 'pending') = 1, 'challengee sees the challenge');
+select pg_temp.check((public.respond_challenge((select v::uuid from t where k = 'ch1'), true)).status = 'accepted', 'challengee takes it on');
+select pg_temp.fails(format('select public.respond_challenge(%L, true)', (select v from t where k = 'ch1')), 'cannot take on a challenge twice');
+select pg_temp.check((public.respond_challenge((select v::uuid from t where k = 'ch1'), false)).status = 'dismissed', 'a taken-on challenge can be waived');

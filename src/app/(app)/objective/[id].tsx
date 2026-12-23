@@ -1,11 +1,15 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ChallengeFriends } from '@/components/ChallengeFriends';
+import { FriendCollage } from '@/components/FriendCollage';
 import { PointsBreakdown } from '@/components/PointsBreakdown';
-import { Button, Card, ErrorText, Loading } from '@/components/ui';
+import { Button, Card, ErrorText, Loading, Meta } from '@/components/ui';
 import {
   getCurrentAttempt,
+  getFriendCompletions,
   getObjective,
   getPreferences,
   getScoringConfig,
@@ -16,18 +20,19 @@ import {
 import { useMe } from '@/lib/auth';
 import type { ObjectivePref } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
-import { colors, space } from '@/theme';
+import { colors, fonts, radius, space } from '@/theme';
 
 export default function ObjectiveDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { userId } = useMe();
   const { data, error, loading, setData } = useLoad(async () => {
-    const [objective, categories, preferences, current, config] = await Promise.all([
+    const [objective, categories, preferences, current, config, friendCompletions] = await Promise.all([
       getObjective(id),
       listCategories(),
       getPreferences(),
       getCurrentAttempt(userId),
       getScoringConfig(),
+      getFriendCompletions(id),
     ]);
     return {
       objective,
@@ -35,6 +40,7 @@ export default function ObjectiveDetail() {
       preference: preferences.objectives[id] as ObjectivePref | undefined,
       current,
       config,
+      friendCompletions,
     };
   }, [id, userId]);
   const [busy, setBusy] = useState(false);
@@ -43,7 +49,7 @@ export default function ObjectiveDetail() {
   if (loading) return <Loading />;
   if (!data) return <ErrorText message={error} />;
 
-  const { objective, category, preference, current, config } = data;
+  const { objective, category, preference, current, config, friendCompletions } = data;
   const busyElsewhere = current && current.objective_id !== objective.id;
 
   const start = async () => {
@@ -72,11 +78,25 @@ export default function ObjectiveDetail() {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
-        <Text style={styles.emoji}>{category?.emoji ?? '⭐'}</Text>
+        <View style={styles.metaRow}>
+          <Meta label="Category" value={category?.name ?? objective.category} />
+          <Meta label="Base" value={`${objective.base_points} points`} />
+          <View style={styles.prefs}>
+            <PrefToggle
+              icon="bookmark"
+              label={preference === 'favorite' ? 'Saved' : 'Save'}
+              active={preference === 'favorite'}
+              onPress={() => setPref(preference === 'favorite' ? null : 'favorite')}
+            />
+            <PrefToggle
+              icon="eye-off"
+              label={preference === 'hidden' ? 'Hidden' : 'Hide'}
+              active={preference === 'hidden'}
+              onPress={() => setPref(preference === 'hidden' ? null : 'hidden')}
+            />
+          </View>
+        </View>
         <Text style={styles.title}>{objective.title}</Text>
-        <Text style={styles.meta}>
-          {category?.name ?? objective.category} · {objective.base_points} base points
-        </Text>
       </View>
       {objective.description ? <Text style={styles.description}>{objective.description}</Text> : null}
 
@@ -101,34 +121,64 @@ export default function ObjectiveDetail() {
         <Button title="Start objective" onPress={start} loading={busy} disabled={!objective.is_active} />
       )}
 
-      <View style={styles.row}>
-        <Button
-          title={preference === 'favorite' ? '★ Favorited' : '☆ Favorite'}
-          variant="secondary"
-          style={styles.flex}
-          onPress={() => setPref(preference === 'favorite' ? null : 'favorite')}
-        />
-        <Button
-          title={preference === 'hidden' ? 'Unhide' : 'Hide'}
-          variant="ghost"
-          style={styles.flex}
-          onPress={() => setPref(preference === 'hidden' ? null : 'hidden')}
-        />
+      {objective.is_active ? <ChallengeFriends userId={userId} objectiveId={objective.id} /> : null}
+
+      <View style={styles.friends}>
+        <Text style={styles.friendsTitle}>
+          Done by friends -{friendCompletions.length ? ` ${friendCompletions.length}` : ''}
+        </Text>
+        <FriendCollage completions={friendCompletions} objectiveTitle={objective.title} />
       </View>
     </ScrollView>
   );
 }
 
+function PrefToggle({
+  icon,
+  label,
+  active,
+  onPress,
+}: {
+  icon: 'bookmark' | 'eye-off';
+  label: string;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      role="button"
+      aria-label={label}
+      aria-pressed={active}
+      hitSlop={6}
+      style={({ pressed }) => [styles.pref, active && styles.prefActive, pressed && styles.prefPressed]}
+    >
+      <Ionicons name={`${icon}-outline`} size={16} color={active ? colors.onPrimary : colors.accent} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  hero: { alignItems: 'center', gap: space.xs, paddingVertical: space.lg },
-  emoji: { fontSize: 64 },
-  title: { fontSize: 28, fontWeight: '900', color: colors.ink, textAlign: 'center' },
-  meta: { color: colors.muted, fontWeight: '600' },
-  description: { fontSize: 17, color: colors.ink, textAlign: 'center' },
+  hero: { gap: space.lg, paddingTop: space.md },
+  metaRow: { flexDirection: 'row', gap: space.xxl, alignItems: 'flex-start' },
+  prefs: { flexDirection: 'row', gap: space.sm, marginLeft: 'auto' },
+  pref: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.accent,
+    borderRadius: radius.sm,
+  },
+  prefActive: { backgroundColor: colors.accent },
+  prefPressed: { opacity: 0.6 },
+  title: { ...fonts.display, fontSize: 52, lineHeight: 58, textTransform: 'lowercase' },
+  description: { fontSize: 17, lineHeight: 24, color: colors.ink },
   card: { gap: space.md },
-  cardTitle: { fontSize: 17, fontWeight: '800', color: colors.ink },
+  friends: { gap: space.sm, marginTop: space.sm },
+  friendsTitle: { fontSize: 12, fontWeight: '700', color: colors.ink },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
   body: { color: colors.ink, fontSize: 15 },
-  row: { flexDirection: 'row', gap: space.md },
 });

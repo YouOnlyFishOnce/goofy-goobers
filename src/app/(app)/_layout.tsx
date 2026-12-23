@@ -17,7 +17,7 @@ export default function SignedInLayout() {
         headerShadowVisible: false,
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.ink,
-        headerTitleStyle: { fontWeight: '800' },
+        headerTitleStyle: { fontWeight: '700', fontSize: 16 },
         contentStyle: { backgroundColor: colors.background },
       }}
     >

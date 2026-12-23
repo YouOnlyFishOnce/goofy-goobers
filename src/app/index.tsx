@@ -2,11 +2,13 @@ import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Button, ErrorText, Field, Loading, Screen } from '@/components/ui';
+import { Ridge } from '@/components/Scenery';
+import { StarMark } from '@/components/StarMark';
+import { Button, ErrorText, Field, Loading, Meta, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { supabase } from '@/lib/supabase';
-import { colors, radius, space } from '@/theme';
+import { colors, fonts, radius, space } from '@/theme';
 
 type Mode = 'sign-in' | 'sign-up';
 
@@ -54,9 +56,25 @@ export default function Welcome() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.hero}>
-            <Text style={styles.logo}>🤪</Text>
-            <Text style={styles.title}>Goofy Goobers</Text>
-            <Text style={styles.tagline}>Do goofy things. Get vouched for. Make friends.</Text>
+            <View style={styles.marks}>
+              <StarMark size={40} />
+              <StarMark size={40} />
+            </View>
+            <View style={styles.metaRow}>
+              <Meta label="Do" value="Goofy things" />
+              <Meta label="Get" value="Vouched for" />
+              <Meta label="Make" value="Friends" />
+            </View>
+            <View>
+              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
+                goofy
+              </Text>
+              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
+                goobers
+              </Text>
+              <Ridge style={styles.ridge} />
+              <Text style={styles.tagline}>Small dares, done in public. Someone scans your code - you both score.</Text>
+            </View>
           </View>
 
           <View style={styles.form}>
@@ -132,19 +150,21 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { flexGrow: 1, justifyContent: 'center', padding: space.xl, gap: space.xxl, maxWidth: 480, width: '100%', alignSelf: 'center' },
-  hero: { alignItems: 'center', gap: space.sm },
-  logo: { fontSize: 72 },
-  title: { fontSize: 44, fontWeight: '900', color: colors.primary, letterSpacing: -1, textAlign: 'center' },
-  tagline: { fontSize: 16, color: colors.muted, textAlign: 'center' },
+  content: { flexGrow: 1, padding: space.xl, gap: space.xl, maxWidth: 480, width: '100%', alignSelf: 'center' },
+  hero: { gap: space.lg },
+  marks: { flexDirection: 'row', justifyContent: 'space-between' },
+  metaRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  title: { ...fonts.display, fontSize: 92, lineHeight: 96, marginBottom: -8 },
+  ridge: { marginTop: space.sm },
+  tagline: { color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: space.sm },
   form: { gap: space.lg },
-  tabs: { flexDirection: 'row', backgroundColor: colors.accentSoft, borderRadius: radius.pill, padding: 4 },
-  tab: { flex: 1, paddingVertical: space.sm, borderRadius: radius.pill, alignItems: 'center' },
-  tabActive: { backgroundColor: colors.surface },
-  tabText: { fontWeight: '800', color: colors.accent },
+  tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.ink },
+  tab: { flex: 1, paddingVertical: space.md, alignItems: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
+  tabActive: { borderBottomColor: colors.ink },
+  tabText: { fontWeight: '600', color: colors.muted },
   tabTextActive: { color: colors.ink },
   notice: { color: colors.success, fontWeight: '600' },
-  setup: { backgroundColor: colors.warningSoft, borderRadius: radius.md, padding: space.lg, gap: space.xs },
-  setupTitle: { fontWeight: '800', color: colors.warning },
+  setup: { backgroundColor: colors.warningSoft, borderRadius: radius.sm, padding: space.lg, gap: space.xs },
+  setupTitle: { fontWeight: '700', color: colors.warning },
   setupBody: { color: colors.ink },
 });

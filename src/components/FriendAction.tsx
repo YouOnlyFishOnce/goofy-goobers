@@ -68,6 +68,6 @@ const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   row: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },
-  friends: { color: colors.success, fontWeight: '800', textAlign: 'center' },
+  friends: { color: colors.primary, fontWeight: '600', textAlign: 'center' },
   pending: { color: colors.muted, fontWeight: '600', textAlign: 'center' },
 });

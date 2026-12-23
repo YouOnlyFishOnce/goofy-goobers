@@ -2,21 +2,26 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ChallengeCard } from '@/components/ChallengeCard';
 import { Avatar, Button, Card, Empty, ErrorText, Loading, SectionTitle } from '@/components/ui';
-import { getFriends, respondFriendRequest } from '@/lib/api';
+import { getFriends, getIncomingChallenges, respondChallenge, respondFriendRequest, type IncomingChallenge } from '@/lib/api';
 import { useMe } from '@/lib/auth';
 import type { FriendRow } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
-import { colors, space } from '@/theme';
+import { colors, displayFont, space } from '@/theme';
 
 export default function Friends() {
   const { userId } = useMe();
-  const { data, error, loading, refreshing, reload } = useLoad(() => getFriends(), [userId]);
+  const { data, error, loading, refreshing, reload } = useLoad(async () => {
+    const [friends, challenges] = await Promise.all([getFriends(), getIncomingChallenges(userId)]);
+    return { friends, challenges };
+  }, [userId]);
   const [actionError, setActionError] = useState<string | null>(null);
 
   if (loading) return <Loading />;
 
-  const rows = data ?? [];
+  const rows = data?.friends ?? [];
+  const challenges = data?.challenges ?? [];
   const incoming = rows.filter((r) => r.status === 'pending' && !r.requested_by_me);
   const outgoing = rows.filter((r) => r.status === 'pending' && r.requested_by_me);
   const friends = rows.filter((r) => r.status === 'accepted');
@@ -31,12 +36,32 @@ export default function Friends() {
     }
   };
 
+  const answer = async (challenge: IncomingChallenge, accept: boolean) => {
+    setActionError(null);
+    try {
+      await respondChallenge(challenge.id, accept);
+      if (accept) router.push(`/objective/${challenge.objective_id}`);
+      else reload();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   return (
     <ScrollView
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={colors.primary} />}
     >
       <ErrorText message={error ?? actionError} />
+
+      {challenges.length > 0 ? (
+        <View style={styles.section}>
+          <SectionTitle>Challenges</SectionTitle>
+          {challenges.map((c) => (
+            <ChallengeCard key={c.id} challenge={c} onTake={() => answer(c, true)} onWaive={() => answer(c, false)} />
+          ))}
+        </View>
+      ) : null}
 
       {incoming.length > 0 ? (
         <View style={styles.section}>
@@ -62,7 +87,7 @@ export default function Friends() {
       <View style={styles.section}>
         <SectionTitle>Friends</SectionTitle>
         {friends.length === 0 ? (
-          <Empty emoji="🫂" title="No friends yet" body="After someone scans your code (or you scan theirs), send them a friend request." />
+          <Empty title="No friends yet" body="After someone scans your code (or you scan theirs), send them a friend request." />
         ) : (
           friends.map((row) => (
             <Card key={row.user_id} style={styles.card} onPress={() => router.push(`/user/${row.user_id}`)}>
@@ -80,7 +105,7 @@ export default function Friends() {
               <View style={styles.stats}>
                 <Text style={styles.stat}>✅ {row.completed_count ?? 0} completed</Text>
                 <Text style={styles.stat}>
-                  {row.top_category_emoji ?? '⭐'} {row.top_category_name ?? 'No favorite yet'}
+                  {row.top_category_name ?? 'No favorite yet'}
                 </Text>
                 <Text style={styles.stat}>🤝 {row.connections_count ?? 0} connections</Text>
               </View>
@@ -111,10 +136,10 @@ const styles = StyleSheet.create({
   section: { gap: space.md },
   card: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  name: { fontSize: 16, fontWeight: '800', color: colors.ink },
+  name: { fontSize: 16, fontWeight: '600', color: colors.ink },
   meta: { fontSize: 13, color: colors.muted },
   points: { alignItems: 'center' },
-  pointsValue: { fontSize: 20, fontWeight: '900', color: colors.primary },
+  pointsValue: { fontFamily: displayFont, fontSize: 24, lineHeight: 28, color: colors.primary },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   stat: { fontSize: 13, color: colors.ink, fontWeight: '600' },
 });

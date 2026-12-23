@@ -1,8 +1,10 @@
+import { photoUrls } from './photos';
 import { supabase } from './supabase';
 import type {
   Attempt,
   AttemptWithDetails,
   Category,
+  Challenge,
   CompletionResult,
   FriendRow,
   Friendship,
@@ -10,6 +12,7 @@ import type {
   ObjectivePref,
   Profile,
   ProfileStats,
+  ProfileSummary,
   PublicAttempt,
   ScoringConfig,
 } from './types';
@@ -173,6 +176,99 @@ export async function getHistory(userId: string) {
       .order('last_activity_at', { ascending: false })
       .limit(200),
   );
+}
+
+/** Latest completion of an objective by each accepted friend, newest first. */
+export async function getFriendCompletions(objectiveId: string) {
+  const friendIds = (await getFriends()).filter((f) => f.status === 'accepted').map((f) => f.user_id);
+  if (!friendIds.length) return [];
+  const rows = unwrap<AttemptWithDetails[]>(
+    await supabase
+      .from('attempts')
+      .select(ATTEMPT_DETAILS)
+      .eq('objective_id', objectiveId)
+      .eq('status', 'completed')
+      .in('user_id', friendIds)
+      .order('completed_at', { ascending: false }),
+  );
+  const seen = new Set<string>();
+  const latest = rows.filter((a) => !seen.has(a.user_id) && seen.add(a.user_id));
+  const urls = await photoUrls(latest.flatMap((a) => (a.photo_path ? [a.photo_path] : []))).catch(() => ({}) as Record<string, string>);
+  return latest.map((a) => ({ ...a, photo_url: a.photo_path ? (urls[a.photo_path] ?? null) : null }));
+}
+
+// Challenges
+
+export type IncomingChallenge = Challenge & { challenger: ProfileSummary | null; objective: Objective | null };
+
+export async function getIncomingChallenges(userId: string) {
+  return unwrap<IncomingChallenge[]>(
+    await supabase
+      .from('challenges')
+      .select('*, challenger:profiles!challenges_challenger_id_fkey (id, username, display_name, avatar_emoji), objective:objectives (*)')
+      .eq('challengee_id', userId)
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false }),
+  );
+}
+
+/**
+ * Challenges from one person that this user hasn't waived or completed yet, whether or not
+ * they've taken them on. Completing the objective after the challenge was sent closes it.
+ */
+export async function getOpenChallengesFrom(userId: string, challengerId: string) {
+  const challenges = unwrap<IncomingChallenge[]>(
+    await supabase
+      .from('challenges')
+      .select('*, challenger:profiles!challenges_challenger_id_fkey (id, username, display_name, avatar_emoji), objective:objectives (*)')
+      .eq('challengee_id', userId)
+      .eq('challenger_id', challengerId)
+      .in('status', ['pending', 'accepted'])
+      .order('created_at', { ascending: false }),
+  );
+  if (!challenges.length) return [];
+  const completions = unwrap<Pick<Attempt, 'objective_id' | 'completed_at'>[]>(
+    await supabase
+      .from('attempts')
+      .select('objective_id, completed_at')
+      .eq('user_id', userId)
+      .eq('status', 'completed')
+      .in('objective_id', [...new Set(challenges.map((c) => c.objective_id))]),
+  );
+  return challenges.filter(
+    (c) => !completions.some((a) => a.objective_id === c.objective_id && a.completed_at && a.completed_at > c.created_at),
+  );
+}
+
+/** Friends this user has an open challenge with for one objective. */
+export async function getSentChallengeIds(userId: string, objectiveId: string) {
+  const rows = unwrap<Pick<Challenge, 'challengee_id'>[]>(
+    await supabase
+      .from('challenges')
+      .select('challengee_id')
+      .eq('challenger_id', userId)
+      .eq('objective_id', objectiveId)
+      .eq('status', 'pending'),
+  );
+  return new Set(rows.map((r) => r.challengee_id));
+}
+
+export async function sendChallenge(friendId: string, objectiveId: string) {
+  return unwrap<Challenge>(await supabase.rpc('send_challenge', { p_friend: friendId, p_objective_id: objectiveId }));
+}
+
+export async function respondChallenge(challengeId: string, accept: boolean) {
+  return unwrap<Challenge>(await supabase.rpc('respond_challenge', { p_challenge_id: challengeId, p_accept: accept }));
+}
+
+/** Open challenges plus incoming friend requests: what the friends button flags. */
+export async function getFriendsNotificationCount(userId: string) {
+  const [challenges, friends] = await Promise.all([
+    supabase.from('challenges').select('id', { count: 'exact', head: true }).eq('challengee_id', userId).eq('status', 'pending'),
+    getFriends(),
+  ]);
+  if (challenges.error) throw new Error(challenges.error.message);
+  return (challenges.count ?? 0) + friends.filter((f) => f.status === 'pending' && !f.requested_by_me).length;
 }
 
 // Friends

@@ -3,12 +3,13 @@ import { useEffect, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { FriendAction } from '@/components/FriendAction';
+import { StarMark } from '@/components/StarMark';
 import { Avatar, Button, Card, Empty, ErrorText, Loading, Screen } from '@/components/ui';
 import { completeAsGoober, completeAsGuest, getPublicAttempt } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { env } from '@/lib/env';
 import type { CompletionResult, PublicAttempt } from '@/lib/types';
-import { colors, radius, space } from '@/theme';
+import { colors, displayFont, space } from '@/theme';
 
 // Landing page for a doer's QR code. Phone cameras open it on the web (guest
 // confirm plus a download prompt); the in-app scanner routes here signed in.
@@ -58,12 +59,15 @@ export default function CompletionLanding() {
   return (
     <Screen edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.brand}>Goofy Goobers</Text>
+        <View style={styles.brandRow}>
+          <StarMark size={22} />
+          <Text style={styles.brand}>goofy goobers</Text>
+          <StarMark size={22} />
+        </View>
 
         {result ? (
           <Card style={styles.done}>
-            <Text style={styles.bigEmoji}>🎉</Text>
-            <Text style={styles.doneTitle}>Vouched!</Text>
+            <Text style={styles.doneTitle}>vouched</Text>
             <Text style={styles.body}>
               {result.mode === 'web'
                 ? `${name} earned ${result.doer_points} points thanks to you.`
@@ -80,20 +84,18 @@ export default function CompletionLanding() {
           </Card>
         ) : !attempt ? (
           <Empty
-            emoji="🫥"
             title="This code isn't active"
             body="It was already used, the objective was dropped, or the link is wrong."
           />
         ) : attempt.is_expired ? (
-          <Empty emoji="⌛" title="This code expired" body={`Ask ${name} to open their code again for a fresh one.`} />
+          <Empty title="This code expired" body={`Ask ${name} to open their code again for a fresh one.`} />
         ) : attempt.doer_id === userId ? (
-          <Empty emoji="🙃" title="That's your own code" body="Someone else has to scan it to vouch for you." />
+          <Empty title="That's your own code" body="Someone else has to scan it to vouch for you." />
         ) : (
           <Card style={styles.card}>
             <Avatar emoji={attempt.doer_avatar_emoji} size={72} />
             <Text style={styles.ask}>{name} says they did:</Text>
             <View style={styles.objective}>
-              <Text style={styles.objectiveEmoji}>{attempt.category_emoji}</Text>
               <View style={styles.flex}>
                 <Text style={styles.objectiveTitle}>{attempt.objective_title}</Text>
                 <Text style={styles.objectiveMeta}>
@@ -161,29 +163,29 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   stretch: { alignSelf: 'stretch' },
   content: { padding: space.lg, gap: space.lg, maxWidth: 520, width: '100%', alignSelf: 'center' },
-  brand: { fontSize: 32, fontWeight: '900', color: colors.primary, textAlign: 'center', marginTop: space.md },
+  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.md },
+  brand: { fontFamily: displayFont, fontSize: 36, lineHeight: 42, color: colors.primary },
   card: { alignItems: 'center', gap: space.md },
-  ask: { fontSize: 17, fontWeight: '700', color: colors.ink },
+  ask: { fontSize: 15, fontWeight: '600', color: colors.ink },
   objective: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
     alignSelf: 'stretch',
-    backgroundColor: colors.background,
-    borderRadius: radius.md,
-    padding: space.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ink,
+    paddingVertical: space.md,
   },
-  objectiveEmoji: { fontSize: 32 },
-  objectiveTitle: { fontSize: 19, fontWeight: '900', color: colors.ink },
+  objectiveTitle: { fontFamily: displayFont, fontSize: 30, lineHeight: 36, color: colors.primary, textTransform: 'lowercase' },
   objectiveMeta: { color: colors.muted, marginTop: 2 },
   body: { fontSize: 15, color: colors.ink, textAlign: 'center' },
   small: { fontSize: 13, color: colors.muted, textAlign: 'center' },
   togetherRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, alignSelf: 'stretch' },
-  togetherTitle: { fontWeight: '800', color: colors.ink },
-  done: { alignItems: 'center', gap: space.md, backgroundColor: colors.successSoft, borderColor: colors.success },
-  bigEmoji: { fontSize: 56 },
-  doneTitle: { fontSize: 26, fontWeight: '900', color: colors.success },
-  download: { gap: space.md, alignItems: 'center', backgroundColor: colors.accentSoft, borderColor: colors.accentSoft },
-  downloadTitle: { fontSize: 20, fontWeight: '900', color: colors.accent },
-  link: { color: colors.accent, fontWeight: '800', fontSize: 15, paddingVertical: space.sm },
+  togetherTitle: { fontWeight: '700', color: colors.ink },
+  done: { alignItems: 'center', gap: space.md, paddingTop: space.xl, borderTopWidth: 3, borderTopColor: colors.primary },
+  doneTitle: { fontFamily: displayFont, fontSize: 56, lineHeight: 62, color: colors.primary },
+  download: { gap: space.md, alignItems: 'center' },
+  downloadTitle: { fontFamily: displayFont, fontSize: 28, lineHeight: 34, color: colors.ink, textTransform: 'lowercase' },
+  link: { color: colors.accent, fontWeight: '600', fontSize: 15, paddingVertical: space.sm, textDecorationLine: 'underline' },
 });

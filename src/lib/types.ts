@@ -15,6 +15,18 @@ export type Profile = {
 
 export type ProfileSummary = Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_emoji'>;
 
+export type ChallengeStatus = 'pending' | 'accepted' | 'dismissed';
+
+export type Challenge = {
+  id: string;
+  challenger_id: string;
+  challengee_id: string;
+  objective_id: string;
+  status: ChallengeStatus;
+  created_at: string;
+  responded_at: string | null;
+};
+
 export type Category = {
   slug: string;
   name: string;
@@ -46,6 +58,7 @@ export type Attempt = {
   completion_mode: CompletionMode | null;
   doer_points: number | null;
   scanner_points: number | null;
+  photo_path: string | null;
 };
 
 export type AttemptWithDetails = Attempt & {

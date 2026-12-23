@@ -1,26 +1,33 @@
 export const colors = {
-  background: '#FFF7EC',
-  surface: '#FFFFFF',
-  ink: '#1F1A33',
-  muted: '#6E6787',
-  border: '#EFE6D8',
-  primary: '#FF5A36',
-  primaryDark: '#E04420',
-  accent: '#6C4CF1',
-  accentSoft: '#EEE9FF',
-  success: '#1E9E6A',
-  successSoft: '#E2F6EC',
-  warning: '#B7791F',
-  warningSoft: '#FFF1D6',
-  danger: '#D93636',
+  background: '#EFE7DD',
+  surface: '#F8F2EA',
+  ink: '#16233B',
+  muted: '#6F7480',
+  border: '#DCD1C3',
+  primary: '#4777B0',
+  primaryDark: '#2F5A8E',
+  accent: '#1E3A64',
+  accentSoft: '#DFE5EC',
+  onPrimary: '#F8F2EA',
+  ember: '#B65A28',
+  success: '#B65A28',
+  successSoft: '#F3E1D2',
+  warning: '#8A6A2F',
+  warningSoft: '#EFE5D2',
+  danger: '#A6402F',
 };
 
-export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
+export const radius = { sm: 2, md: 3, lg: 4, pill: 999 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 
+export const displayFont = 'Anton_400Regular';
+
 export const fonts = {
-  title: { fontSize: 28, fontWeight: '900' as const, letterSpacing: -0.5 },
-  h2: { fontSize: 20, fontWeight: '800' as const },
-  body: { fontSize: 16 },
+  display: { fontFamily: displayFont, fontSize: 64, lineHeight: 70, color: colors.primary },
+  title: { fontFamily: displayFont, fontSize: 34, lineHeight: 40 },
+  h2: { fontSize: 17, fontWeight: '700' as const, letterSpacing: -0.2 },
+  body: { fontSize: 15, lineHeight: 21 },
   small: { fontSize: 13 },
+  label: { fontSize: 12, fontWeight: '700' as const, color: colors.ink },
+  meta: { fontSize: 12, color: colors.muted },
 };
