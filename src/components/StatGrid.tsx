@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { ProfileStats } from '@/lib/types';
-import { colors, displayFont, space } from '@/theme';
+import { colors, space, displayType } from '@/theme';
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   label: { fontSize: 12, fontWeight: '700', color: colors.ink },
-  value: { fontFamily: displayFont, fontSize: 28, lineHeight: 34, color: colors.primary, textTransform: 'lowercase' },
+  value: { ...displayType(28), color: colors.primary, textTransform: 'lowercase' },
 });

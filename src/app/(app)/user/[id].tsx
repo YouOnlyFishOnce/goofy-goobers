@@ -17,7 +17,7 @@ import {
 } from '@/lib/api';
 import { useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/useLoad';
-import { colors, fonts, space } from '@/theme';
+import { colors, fonts, space, displayType } from '@/theme';
 
 export default function UserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
   hero: { gap: space.md, paddingTop: space.md },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  name: { ...fonts.display, fontSize: 56, lineHeight: 62, textTransform: 'lowercase' },
+  name: { ...fonts.display, ...displayType(56), textTransform: 'lowercase' },
   meta: { color: colors.muted },
   row: { flexDirection: 'row', gap: space.md },
   section: { gap: space.md },

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Badge, Card } from '@/components/ui';
 import type { Category, Objective, ObjectivePref } from '@/lib/types';
-import { colors, displayFont, space } from '@/theme';
+import { colors, space, displayType } from '@/theme';
 
 type Props = {
   objective: Objective;
@@ -53,6 +53,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '600', color: colors.ink },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 4 },
   right: { alignItems: 'flex-end' },
-  points: { fontFamily: displayFont, fontSize: 26, lineHeight: 30, color: colors.primary },
+  points: { ...displayType(26), color: colors.primary },
   pointsLabel: { fontSize: 11, color: colors.muted },
 });

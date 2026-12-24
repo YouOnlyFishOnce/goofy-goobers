@@ -5,7 +5,7 @@ import { StarMark } from '@/components/StarMark';
 import { timeAgo } from '@/lib/format';
 import { avatarUrl } from '@/lib/photos';
 import type { AttemptWithDetails } from '@/lib/types';
-import { colors, displayFont, space } from '@/theme';
+import { colors, space, displayType } from '@/theme';
 
 type Completion = AttemptWithDetails & { photo_url: string | null };
 
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   name: { fontSize: 12, fontWeight: '700', color: colors.ink },
   when: { fontSize: 11, color: colors.muted },
   more: { width: '47%', aspectRatio: 1, backgroundColor: colors.accent },
-  moreText: { fontFamily: displayFont, fontSize: 28, color: colors.onPrimary },
+  moreText: { ...displayType(28), color: colors.onPrimary },
   empty: {
     flexDirection: 'row',
     alignItems: 'center',

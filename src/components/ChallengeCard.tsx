@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Avatar, Button, Card } from '@/components/ui';
 import type { IncomingChallenge } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
-import { colors, displayFont, space } from '@/theme';
+import { colors, space, displayType } from '@/theme';
 
 type Props = {
   challenge: IncomingChallenge;
@@ -47,5 +47,5 @@ const styles = StyleSheet.create({
   meta: { fontSize: 13, color: colors.muted },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink, marginTop: 2 },
   points: { alignItems: 'center' },
-  pointsValue: { fontFamily: displayFont, fontSize: 24, lineHeight: 28, color: colors.primary },
+  pointsValue: { ...displayType(24), color: colors.primary },
 });

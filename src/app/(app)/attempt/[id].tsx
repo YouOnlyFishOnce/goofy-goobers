@@ -11,7 +11,7 @@ import { useMe } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
 import { completionUrl } from '@/lib/qr';
 import type { AttemptWithDetails } from '@/lib/types';
-import { colors, displayFont, fonts, space } from '@/theme';
+import { colors, fonts, space, displayType } from '@/theme';
 
 const POLL_MS = 3000;
 
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
   hero: { gap: space.md, paddingTop: space.md },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  title: { ...fonts.display, fontSize: 48, lineHeight: 54, textTransform: 'lowercase' },
+  title: { ...fonts.display, ...displayType(48), textTransform: 'lowercase' },
   cardTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
   hint: { color: colors.muted, fontSize: 14, textAlign: 'center' },
   leftAligned: { textAlign: 'left' },
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderColor: colors.primary,
   },
-  doneTitle: { fontFamily: displayFont, fontSize: 44, lineHeight: 50, color: colors.onPrimary },
+  doneTitle: { ...displayType(44), color: colors.onPrimary },
   donePoints: { fontSize: 18, fontWeight: '700', color: colors.onPrimary },
   doneHint: { color: colors.onPrimary, opacity: 0.85 },
   otherCard: { gap: space.md },

@@ -9,7 +9,7 @@ import { completeAsGoober, completeAsGuest, getPublicAttempt } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { env } from '@/lib/env';
 import type { CompletionResult, PublicAttempt } from '@/lib/types';
-import { colors, displayFont, space } from '@/theme';
+import { colors, space, displayType } from '@/theme';
 
 // Landing page for a doer's QR code. Phone cameras open it on the web (guest
 // confirm plus a download prompt); the in-app scanner routes here signed in.
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   stretch: { alignSelf: 'stretch' },
   content: { padding: space.lg, gap: space.lg, maxWidth: 520, width: '100%', alignSelf: 'center' },
   brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.md },
-  brand: { fontFamily: displayFont, fontSize: 36, lineHeight: 42, color: colors.primary },
+  brand: { ...displayType(36), color: colors.primary },
   card: { alignItems: 'center', gap: space.md },
   ask: { fontSize: 15, fontWeight: '600', color: colors.ink },
   objective: {
@@ -177,15 +177,15 @@ const styles = StyleSheet.create({
     borderColor: colors.ink,
     paddingVertical: space.md,
   },
-  objectiveTitle: { fontFamily: displayFont, fontSize: 30, lineHeight: 36, color: colors.primary, textTransform: 'lowercase' },
+  objectiveTitle: { ...displayType(30), color: colors.primary, textTransform: 'lowercase' },
   objectiveMeta: { color: colors.muted, marginTop: 2 },
   body: { fontSize: 15, color: colors.ink, textAlign: 'center' },
   small: { fontSize: 13, color: colors.muted, textAlign: 'center' },
   togetherRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, alignSelf: 'stretch' },
   togetherTitle: { fontWeight: '700', color: colors.ink },
   done: { alignItems: 'center', gap: space.md, paddingTop: space.xl, borderTopWidth: 3, borderTopColor: colors.primary },
-  doneTitle: { fontFamily: displayFont, fontSize: 56, lineHeight: 62, color: colors.primary },
+  doneTitle: { ...displayType(56), color: colors.primary },
   download: { gap: space.md, alignItems: 'center' },
-  downloadTitle: { fontFamily: displayFont, fontSize: 28, lineHeight: 34, color: colors.ink, textTransform: 'lowercase' },
+  downloadTitle: { ...displayType(28), color: colors.ink, textTransform: 'lowercase' },
   link: { color: colors.accent, fontWeight: '600', fontSize: 15, paddingVertical: space.sm, textDecorationLine: 'underline' },
 });

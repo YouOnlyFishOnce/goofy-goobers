@@ -8,7 +8,7 @@ import { Button, ErrorText, Field, Loading, Meta, Screen } from '@/components/ui
 import { useAuth } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { supabase } from '@/lib/supabase';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, fonts, radius, space, displayType } from '@/theme';
 
 type Mode = 'sign-in' | 'sign-up';
 
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   hero: { gap: space.lg },
   marks: { flexDirection: 'row', justifyContent: 'space-between' },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  title: { ...fonts.display, fontSize: 92, lineHeight: 96, marginBottom: -8 },
+  title: { ...fonts.display, ...displayType(92), marginBottom: -28 },
   ridge: { marginTop: space.sm },
   tagline: { color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: space.sm },
   form: { gap: space.lg },

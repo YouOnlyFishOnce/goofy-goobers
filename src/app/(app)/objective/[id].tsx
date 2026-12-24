@@ -20,7 +20,7 @@ import {
 import { useMe } from '@/lib/auth';
 import type { ObjectivePref } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, fonts, radius, space, displayType } from '@/theme';
 
 export default function ObjectiveDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   },
   prefActive: { backgroundColor: colors.accent },
   prefPressed: { opacity: 0.6 },
-  title: { ...fonts.display, fontSize: 52, lineHeight: 58, textTransform: 'lowercase' },
+  title: { ...fonts.display, ...displayType(52), textTransform: 'lowercase' },
   description: { fontSize: 17, lineHeight: 24, color: colors.ink },
   card: { gap: space.md },
   friends: { gap: space.sm, marginTop: space.sm },
