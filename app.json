@@ -39,7 +39,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Goofy Goobers lets you add a photo from your library to an objective you've done.",
+          "photosPermission": "Goofy Goobers lets you pick a photo from your library for your profile or an objective you've done.",
           "cameraPermission": "Goofy Goobers uses the camera to scan a goober's code and to snap a photo of an objective you've done.",
           "microphonePermission": false
         }
