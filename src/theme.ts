@@ -22,9 +22,18 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 
 export const displayFont = 'Anton_400Regular';
 
+/**
+ * Anton's letters nearly fill the em box, so a tight line height shaves their tops off
+ * (single-line text clips on web; iOS sits the glyphs at the bottom of the line). The
+ * line gets room above and below, and the negative margins keep the layout as tight as before.
+ */
+export function displayType(fontSize: number) {
+  return { fontFamily: displayFont, fontSize, lineHeight: Math.round(fontSize * 1.4), marginVertical: -Math.round(fontSize * 0.15) };
+}
+
 export const fonts = {
-  display: { fontFamily: displayFont, fontSize: 64, lineHeight: 70, color: colors.primary },
-  title: { fontFamily: displayFont, fontSize: 34, lineHeight: 40 },
+  display: { ...displayType(64), color: colors.primary },
+  title: displayType(34),
   h2: { fontSize: 17, fontWeight: '700' as const, letterSpacing: -0.2 },
   body: { fontSize: 15, lineHeight: 21 },
   small: { fontSize: 13 },

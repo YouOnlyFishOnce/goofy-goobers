@@ -1,7 +1,7 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, displayFont, space } from '@/theme';
+import { colors, space, displayType } from '@/theme';
 
 const LABELS = { home: 'home', go: 'go', profile: 'profile' } as const;
 type TabName = keyof typeof LABELS;
@@ -51,9 +51,9 @@ const styles = StyleSheet.create({
   go: { backgroundColor: colors.primary, borderRadius: 2 },
   goActive: { backgroundColor: colors.accent },
   pressed: { opacity: 0.7 },
-  label: { fontFamily: displayFont, fontSize: 20, lineHeight: 24, color: colors.muted },
+  label: { ...displayType(20), color: colors.muted },
   labelActive: { color: colors.ink },
-  goLabel: { color: colors.onPrimary, fontSize: 26, lineHeight: 30 },
+  goLabel: { ...displayType(26), color: colors.onPrimary },
   marker: { width: 18, height: 2, backgroundColor: 'transparent' },
   markerActive: { backgroundColor: colors.primary },
 });

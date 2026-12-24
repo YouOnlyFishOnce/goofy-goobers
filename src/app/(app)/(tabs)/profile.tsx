@@ -10,7 +10,7 @@ import { getStats, updateProfile } from '@/lib/api';
 import { chooseProfilePhoto, removeProfilePhoto } from '@/lib/photos';
 import { useAuth, useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/useLoad';
-import { colors, fonts, space } from '@/theme';
+import { colors, fonts, space, displayType } from '@/theme';
 
 export default function Profile() {
   const { userId, profile } = useMe();
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   hero: { gap: space.lg, paddingTop: space.sm },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   metaRow: { flexDirection: 'row', gap: space.xxl },
-  name: { ...fonts.display, fontSize: 64, lineHeight: 70, textTransform: 'lowercase' },
+  name: { ...fonts.display, ...displayType(64), textTransform: 'lowercase' },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',

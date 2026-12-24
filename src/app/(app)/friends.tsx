@@ -8,7 +8,7 @@ import { getFriends, getIncomingChallenges, respondChallenge, respondFriendReque
 import { useMe } from '@/lib/auth';
 import type { FriendRow } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
-import { colors, displayFont, space } from '@/theme';
+import { colors, space, displayType } from '@/theme';
 
 export default function Friends() {
   const { userId } = useMe();
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '600', color: colors.ink },
   meta: { fontSize: 13, color: colors.muted },
   points: { alignItems: 'center' },
-  pointsValue: { fontFamily: displayFont, fontSize: 24, lineHeight: 28, color: colors.primary },
+  pointsValue: { ...displayType(24), color: colors.primary },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   stat: { fontSize: 13, color: colors.ink, fontWeight: '600' },
 });

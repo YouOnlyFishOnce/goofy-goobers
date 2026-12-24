@@ -16,7 +16,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { Ridge } from '@/components/Scenery';
 import { StarMark } from '@/components/StarMark';
 import { avatarUrl } from '@/lib/photos';
-import { colors, displayFont, fonts, radius, space } from '@/theme';
+import { colors, fonts, radius, space, displayType } from '@/theme';
 
 export function Screen({ children, edges = ['top'], style }: { children: ReactNode; edges?: Edge[]; style?: StyleProp<ViewStyle> }) {
   return (
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   headerBig: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.xs },
   headerBigRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerActions: { flexDirection: 'row', gap: space.sm },
-  headerTitleBig: { ...fonts.display, fontSize: 56, lineHeight: 62, textTransform: 'lowercase' },
+  headerTitleBig: { ...fonts.display, ...displayType(56), textTransform: 'lowercase' },
   button: {
     minHeight: 48,
     borderRadius: radius.sm,
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   pointsBody: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', padding: space.lg, paddingTop: space.xl, gap: space.md },
   pointsLabel: { color: colors.onPrimary, fontWeight: '700', fontSize: 12 },
   pointsNote: { color: colors.onPrimary, opacity: 0.85, fontSize: 12, marginTop: 2 },
-  pointsValue: { fontFamily: displayFont, fontSize: 64, lineHeight: 70, color: colors.onPrimary },
+  pointsValue: { ...displayType(64), color: colors.onPrimary },
   meta: { gap: 4 },
   metaCenter: { alignItems: 'center' },
   metaLabel: fonts.label,
