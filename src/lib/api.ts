@@ -94,7 +94,8 @@ export async function setObjectivePreference(userId: string, objectiveId: string
 
 export async function setCategoryPreference(userId: string, category: string, preferred: boolean) {
   if (preferred) {
-    unwrap(await supabase.from('category_preferences').upsert({ user_id: userId, category }));
+    // Users may insert and delete these rows but not update them, so a plain upsert is refused.
+    unwrap(await supabase.from('category_preferences').upsert({ user_id: userId, category }, { ignoreDuplicates: true }));
   } else {
     unwrap(await supabase.from('category_preferences').delete().eq('user_id', userId).eq('category', category));
   }
