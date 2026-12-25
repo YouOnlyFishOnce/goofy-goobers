@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button, Card, ErrorText, Loading, SectionTitle } from '@/components/ui';
 import { getPreferences, listCategories, listObjectives, setCategoryPreference, setObjectivePreference } from '@/lib/api';
 import { useMe } from '@/lib/auth';
 import { useLoad } from '@/lib/useLoad';
 import { colors, space } from '@/theme';
+
+// react-native-web colours the "on" thumb from this prop, which React Native's types don't list.
+const webThumb = Platform.OS === 'web' ? { activeThumbColor: colors.surface } : {};
 
 export default function PreferencesScreen() {
   const { userId } = useMe();
@@ -19,14 +22,21 @@ export default function PreferencesScreen() {
   if (!data) return <ErrorText message={error} />;
 
   const toggleCategory = async (slug: string, on: boolean) => {
-    const categories = on
-      ? [...data.preferences.categories, slug]
-      : data.preferences.categories.filter((c) => c !== slug);
-    setData({ ...data, preferences: { ...data.preferences, categories } });
+    const withCategory = (current: typeof data, include: boolean) => ({
+      ...current,
+      preferences: {
+        ...current.preferences,
+        categories: include
+          ? [...current.preferences.categories.filter((c) => c !== slug), slug]
+          : current.preferences.categories.filter((c) => c !== slug),
+      },
+    });
+    setData((current) => (current ? withCategory(current, on) : current));
     try {
       setActionError(null);
       await setCategoryPreference(userId, slug, on);
     } catch (e) {
+      setData((current) => (current ? withCategory(current, !on) : current));
       setActionError(e instanceof Error ? e.message : String(e));
     }
   };
@@ -59,6 +69,8 @@ export default function PreferencesScreen() {
                 value={data.preferences.categories.includes(c.slug)}
                 onValueChange={(on) => toggleCategory(c.slug, on)}
                 trackColor={{ true: colors.primary, false: colors.border }}
+                thumbColor={colors.surface}
+                {...webThumb}
               />
             </View>
           ))}
