@@ -1,6 +1,7 @@
 import { photoUrls } from './photos';
 import { supabase } from './supabase';
 import type {
+  AppRole,
   Attempt,
   AttemptWithDetails,
   Category,
@@ -8,6 +9,7 @@ import type {
   CompletionResult,
   FriendRow,
   Friendship,
+  ManagedUser,
   Objective,
   ObjectivePref,
   Profile,
@@ -311,7 +313,7 @@ export async function removeFriend(userId: string) {
   unwrap(await supabase.rpc('remove_friend', { p_user: userId }));
 }
 
-// Admin
+// Objective management (taskmasters and admins)
 
 export type ObjectiveInput = Pick<Objective, 'title' | 'description' | 'category' | 'base_points' | 'is_active'>;
 
@@ -325,6 +327,28 @@ export async function updateObjective(id: string, input: Partial<ObjectiveInput>
 
 export async function deleteObjective(id: string) {
   unwrap(await supabase.from('objectives').delete().eq('id', id));
+}
+
+// Admin only
+
+export async function createCategory(input: Category) {
+  return unwrap<Category>(await supabase.from('categories').insert(input).select('*').single());
+}
+
+export async function updateCategory(slug: string, patch: Partial<Omit<Category, 'slug'>>) {
+  return unwrap<Category>(await supabase.from('categories').update(patch).eq('slug', slug).select('*').single());
+}
+
+export async function deleteCategory(slug: string) {
+  unwrap(await supabase.from('categories').delete().eq('slug', slug));
+}
+
+export async function listUsers(query: string) {
+  return unwrap<ManagedUser[]>(await supabase.rpc('admin_list_users', { p_query: query }));
+}
+
+export async function setUserRole(userId: string, role: AppRole) {
+  return unwrap<Profile>(await supabase.rpc('set_user_role', { p_user: userId, p_role: role }));
 }
 
 export async function getScoringConfig() {

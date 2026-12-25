@@ -1,4 +1,4 @@
-export type AppRole = 'user' | 'admin';
+export type AppRole = 'user' | 'taskmaster' | 'admin';
 export type AttemptStatus = 'in_progress' | 'completed' | 'abandoned';
 export type CompletionMode = 'web' | 'goober' | 'together';
 export type FriendshipStatus = 'pending' | 'accepted' | 'declined';
@@ -15,6 +15,10 @@ export type Profile = {
 };
 
 export type ProfileSummary = Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_path'>;
+
+export type ManagedUser = Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_path' | 'role' | 'created_at'> & {
+  email: string | null;
+};
 
 export type ChallengeStatus = 'pending' | 'accepted' | 'dismissed';
 

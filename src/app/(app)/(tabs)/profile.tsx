@@ -9,6 +9,7 @@ import { Avatar, Button, Card, ErrorText, Field, Loading, Meta, PointsBlock, Scr
 import { getStats, updateProfile } from '@/lib/api';
 import { chooseProfilePhoto, removeProfilePhoto } from '@/lib/photos';
 import { useAuth, useMe } from '@/lib/auth';
+import { canManageObjectives, isAdmin, roleLabel } from '@/lib/roles';
 import { useLoad } from '@/lib/useLoad';
 import { colors, fonts, space, displayType } from '@/theme';
 
@@ -66,7 +67,7 @@ export default function Profile() {
           </View>
           <View style={styles.metaRow}>
             <Meta label="Goober" value={`@${profile?.username ?? ''}`} />
-            <Meta label="Role" value={profile?.role === 'admin' ? 'Admin' : 'Member'} />
+            <Meta label="Role" value={roleLabel(profile?.role)} />
           </View>
           <Text style={styles.name} numberOfLines={2} adjustsFontSizeToFit>
             {profile?.display_name ?? '…'}
@@ -100,7 +101,15 @@ export default function Profile() {
             <MenuRow title="Objective preferences" onPress={() => router.push('/preferences')} />
             <MenuRow title="Past objectives" onPress={() => router.push('/history')} />
             <MenuRow title="Friends" onPress={() => router.push('/friends')} />
-            {profile?.role === 'admin' ? <MenuRow title="Manage objectives" onPress={() => router.push('/admin')} /> : null}
+            {canManageObjectives(profile?.role) ? (
+              <MenuRow title="Manage objectives" onPress={() => router.push('/admin')} />
+            ) : null}
+            {isAdmin(profile?.role) ? (
+              <>
+                <MenuRow title="Manage categories" onPress={() => router.push('/admin/categories')} />
+                <MenuRow title="Manage users" onPress={() => router.push('/admin/users')} />
+              </>
+            ) : null}
             <Button title="Sign out" variant="ghost" onPress={signOut} />
           </View>
         )}

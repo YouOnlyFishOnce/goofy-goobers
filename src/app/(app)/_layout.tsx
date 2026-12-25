@@ -29,8 +29,10 @@ export default function SignedInLayout() {
       <Stack.Screen name="objective/[id]" options={{ title: 'Objective' }} />
       <Stack.Screen name="attempt/[id]" options={{ title: 'Objective' }} />
       <Stack.Screen name="user/[id]" options={{ title: 'Goober' }} />
-      <Stack.Screen name="admin/index" options={{ title: 'Admin' }} />
+      <Stack.Screen name="admin/index" options={{ title: 'Manage objectives' }} />
       <Stack.Screen name="admin/[id]" options={{ title: 'Edit objective' }} />
+      <Stack.Screen name="admin/categories" options={{ title: 'Categories' }} />
+      <Stack.Screen name="admin/users" options={{ title: 'Users' }} />
     </Stack>
   );
 }
