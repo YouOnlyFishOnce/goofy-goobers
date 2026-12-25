@@ -183,9 +183,9 @@ export function Rule({ style }: { style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.rule, style]} />;
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({ label, containerStyle, ...props }: TextInputProps & { label: string; containerStyle?: StyleProp<ViewStyle> }) {
   return (
-    <View style={styles.field}>
+    <View style={[styles.field, containerStyle]}>
       <Text style={styles.fieldLabel}>{label}</Text>
       <TextInput placeholderTextColor={colors.muted} {...props} style={[styles.input, props.style]} />
     </View>

@@ -2,7 +2,7 @@
 
 Do goofy objectives, get vouched for, make friends.
 
-Goobers pick an admin-created objective (like "Get 10 high fives"), do it, and then someone else scans their QR code to vouch for them. Points depend on who scans:
+Goobers pick an objective made by a taskmaster or admin (like "Get 10 high fives"), do it, and then someone else scans their QR code to vouch for them. Points depend on who scans:
 
 | Who scans | Doer gets | Scanner gets |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ src/app/                 expo-router screens
   index.tsx              opening screen: title + sign in / create account
   c/[token].tsx          QR landing page (web guests and in-app scans)
   (app)/(tabs)/          home feed, Go (objectives), profile + custom bottom bar
-  (app)/...              friends, scan, objective, attempt (QR), history, preferences, admin
+  (app)/...              friends, scan, objective, attempt (QR), history, preferences, admin (objectives, categories, users)
 src/lib/                 Supabase client, API wrappers, auth context, types
 src/components/          shared UI
 supabase/migrations/     schema + RLS, scoring RPCs, seed objectives
@@ -44,7 +44,15 @@ You need a Supabase project. From the dashboard you'll use the **Project URL** a
    where id = (select id from auth.users where email = 'you@example.com');
    ```
 
-   Admins get a **Manage objectives** button on their profile to create, edit, retire objectives and tune scoring. Clients can't change their own role; only SQL (or the service role) can.
+   After that, give other people roles in the app from **Profile > Manage users**. Everyone signs in the same way; their role decides what they can do:
+
+   | Role | Can |
+   | --- | --- |
+   | Member | Play objectives |
+   | Taskmaster | Also create objectives and edit any objective (title, description, category, points, active) |
+   | Admin | Everything a taskmaster can, plus delete objectives, manage categories, tune scoring and change roles |
+
+   Taskmasters and admins see **Manage objectives** on their profile; admins also see **Manage categories** and **Manage users**. The database enforces all of this with RLS and admin-only RPCs. Nobody can change their own role, so an admin can't lock everyone out by demoting themselves.
 
 ## Run the app
 
@@ -81,7 +89,7 @@ npm run typecheck      # TypeScript
 npm run test:db        # needs a local Postgres: PGHOST/PGUSER/... as for psql
 ```
 
-`test:db` creates a throwaway database, stubs the bits of Supabase the migrations use (`auth.users`, `auth.uid()`, the `anon` and `authenticated` roles), applies every migration and runs `db-tests/scenarios.sql`. Those scenarios check that clients can't award points, read QR tokens, start attempts directly, or promote themselves; and they cover all three scoring modes, token reuse, expiry and rotation, the cooldown, and two-sided friendships. CI runs both checks plus a web export on every pull request.
+`test:db` creates a throwaway database, stubs the bits of Supabase the migrations use (`auth.users`, `auth.uid()`, the `anon` and `authenticated` roles), applies every migration and runs `db-tests/scenarios.sql`. Those scenarios check that clients can't award points, read QR tokens, start attempts directly, or promote themselves; what taskmasters and admins can and can't do; and they cover all three scoring modes, token reuse, expiry and rotation, the cooldown, and two-sided friendships. CI runs both checks plus a web export on every pull request.
 
 ## How scoring stays honest
 

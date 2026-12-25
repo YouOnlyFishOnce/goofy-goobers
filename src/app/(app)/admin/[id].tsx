@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Button, Card, Chip, ErrorText, Field, Loading } from '@/components/ui';
 import { createObjective, deleteObjective, getObjective, listCategories, updateObjective, type ObjectiveInput } from '@/lib/api';
 import { useMe } from '@/lib/auth';
+import { canManageObjectives, isAdmin } from '@/lib/roles';
 import { useLoad } from '@/lib/useLoad';
 import { colors, space } from '@/theme';
 
@@ -37,7 +38,7 @@ export default function EditObjective() {
     setPoints(String(source.base_points));
   }, [data]);
 
-  if (profile && profile.role !== 'admin') return <Redirect href="/home" />;
+  if (profile && !canManageObjectives(profile.role)) return <Redirect href="/home" />;
   if (loading) return <Loading />;
   if (!data) return <ErrorText message={error} />;
 
@@ -113,7 +114,7 @@ export default function EditObjective() {
       <ErrorText message={actionError} />
       <Button title={isNew ? 'Create objective' : 'Save changes'} onPress={save} loading={saving} disabled={!valid} />
 
-      {!isNew ? (
+      {!isNew && isAdmin(profile?.role) ? (
         confirmDelete ? (
           <View style={styles.row}>
             <Button title="Cancel" variant="secondary" style={styles.flex} onPress={() => setConfirmDelete(false)} />

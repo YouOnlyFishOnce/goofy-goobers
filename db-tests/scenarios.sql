@@ -140,6 +140,50 @@ update public.objectives set is_active = false where title = 'Admin test objecti
 select pg_temp.as_user('11111111-1111-4111-8111-111111111111');
 select pg_temp.check((select count(*) from public.objectives where title = 'Admin test objective') = 0, 'inactive objectives hidden from users');
 
+-- Roles: user management ---------------------------------------------------------
+select pg_temp.fails($$select * from public.admin_list_users('')$$, 'users cannot list users');
+select pg_temp.fails($$select public.set_user_role('11111111-1111-4111-8111-111111111111', 'taskmaster')$$, 'users cannot give themselves a role');
+select pg_temp.as_user('44444444-4444-4444-8444-444444444444');
+select pg_temp.check((select count(*) from public.admin_list_users('')) = 4, 'admin lists every user');
+select pg_temp.check((select email from public.admin_list_users('carol')) = 'carol@example.com', 'admin searches users and sees their email');
+select pg_temp.check((select count(*) from public.admin_list_users('%')) = 0, 'search treats % literally');
+select pg_temp.check((public.set_user_role('33333333-3333-4333-8333-333333333333', 'taskmaster')).role = 'taskmaster', 'admin makes carol a taskmaster');
+select pg_temp.fails($$select public.set_user_role('44444444-4444-4444-8444-444444444444', 'user')$$, 'admin cannot change their own role');
+
+-- Roles: taskmaster --------------------------------------------------------------
+select pg_temp.as_user('33333333-3333-4333-8333-333333333333');
+select pg_temp.check((select count(*) from public.objectives where title = 'Admin test objective') = 1, 'taskmaster sees inactive objectives');
+insert into public.objectives (title, category, base_points) values ('Taskmaster objective', 'silly', 12);
+select pg_temp.check((select created_by from public.objectives where title = 'Taskmaster objective') = auth.uid(), 'taskmaster creates objectives as themselves');
+select pg_temp.fails($$insert into public.objectives (title, category, base_points, created_by) values ('Spoofed', 'silly', 5, '44444444-4444-4444-8444-444444444444')$$, 'taskmaster cannot set created_by');
+update public.objectives set title = 'Get 12 high fives', base_points = 22 where id = '00000000-0000-4000-8000-000000000001';
+select pg_temp.check((select title = 'Get 12 high fives' and base_points = 22 from public.objectives where id = '00000000-0000-4000-8000-000000000001'), 'taskmaster edits any objective');
+update public.objectives set is_active = true where title = 'Admin test objective';
+select pg_temp.check((select is_active from public.objectives where title = 'Admin test objective'), 'taskmaster reactivates an objective');
+delete from public.objectives where title = 'Taskmaster objective';
+select pg_temp.check((select count(*) from public.objectives where title = 'Taskmaster objective') = 1, 'taskmaster cannot delete objectives');
+select pg_temp.fails($$insert into public.categories (slug, name) values ('tm-cat', 'Nope')$$, 'taskmaster cannot create categories');
+update public.scoring_config set scanner_multiplier = 9;
+select pg_temp.check((select scanner_multiplier from public.scoring_config) = 0.5, 'taskmaster cannot tune scoring');
+select pg_temp.fails($$select * from public.admin_list_users('')$$, 'taskmaster cannot list users');
+select pg_temp.fails($$select public.set_user_role('11111111-1111-4111-8111-111111111111', 'admin')$$, 'taskmaster cannot change roles');
+select pg_temp.fails($$update public.profiles set role = 'admin' where id = auth.uid()$$, 'taskmaster cannot promote themselves');
+
+-- Roles: admin -------------------------------------------------------------------
+select pg_temp.as_user('44444444-4444-4444-8444-444444444444');
+insert into public.categories (slug, name, emoji, sort_order) values ('music', 'Music', '🎵', 7);
+update public.categories set name = 'Tunes' where slug = 'music';
+select pg_temp.check((select name from public.categories where slug = 'music') = 'Tunes', 'admin creates and edits categories');
+delete from public.objectives where title = 'Taskmaster objective';
+select pg_temp.check((select count(*) from public.objectives where title = 'Taskmaster objective') = 0, 'admin deletes objectives');
+select pg_temp.check((public.set_user_role('33333333-3333-4333-8333-333333333333', 'user')).role = 'user', 'admin demotes a taskmaster');
+select pg_temp.as_user('33333333-3333-4333-8333-333333333333');
+select pg_temp.fails($$insert into public.objectives (title, category, base_points) values ('Too late', 'silly', 5)$$, 'demoted taskmaster cannot create objectives');
+select pg_temp.as_user('44444444-4444-4444-8444-444444444444');
+delete from public.categories where slug = 'music';
+update public.objectives set title = 'Get 10 high fives', base_points = 20 where id = '00000000-0000-4000-8000-000000000001';
+update public.objectives set is_active = false where title = 'Admin test objective';
+
 
 -- Attempt photos -----------------------------------------------------------------
 select pg_temp.as_user('11111111-1111-4111-8111-111111111111');

@@ -6,6 +6,7 @@ import { ObjectiveCard } from '@/components/ObjectiveCard';
 import { Button, Card, ErrorText, Field, Loading, SectionTitle } from '@/components/ui';
 import { getScoringConfig, listCategories, listObjectives, updateScoringConfig } from '@/lib/api';
 import { useMe } from '@/lib/auth';
+import { canManageObjectives, isAdmin } from '@/lib/roles';
 import type { ScoringConfig } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 import { colors, space } from '@/theme';
@@ -20,18 +21,24 @@ const CONFIG_FIELDS: { key: keyof ScoringConfig; label: string }[] = [
 
 export default function Admin() {
   const { userId, profile } = useMe();
+  const admin = isAdmin(profile?.role);
   const { data, error, loading, setData } = useLoad(async () => {
-    const [objectives, categories, config] = await Promise.all([listObjectives(), listCategories(), getScoringConfig()]);
+    const [objectives, categories, config] = await Promise.all([
+      listObjectives(),
+      listCategories(),
+      admin ? getScoringConfig() : null,
+    ]);
     return { objectives, categories, config };
-  }, [userId]);
+  }, [userId, admin]);
   const [draft, setDraft] = useState<Record<string, string> | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  if (profile && profile.role !== 'admin') return <Redirect href="/home" />;
+  if (profile && !canManageObjectives(profile.role)) return <Redirect href="/home" />;
   if (loading) return <Loading />;
   if (!data) return <ErrorText message={error} />;
 
+  const { config } = data;
   const categoriesBySlug = Object.fromEntries(data.categories.map((c) => [c.slug, c]));
 
   const saveConfig = async () => {
@@ -59,23 +66,33 @@ export default function Admin() {
       ListHeaderComponent={
         <View style={styles.header}>
           <Button title="New objective" onPress={() => router.push('/admin/new')} />
-          <SectionTitle>Scoring</SectionTitle>
-          <Card style={styles.config}>
-            {CONFIG_FIELDS.map(({ key, label }) => (
-              <Field
-                key={key}
-                label={label}
-                keyboardType="decimal-pad"
-                value={draft?.[key] ?? String(data.config[key])}
-                onChangeText={(v) => setDraft({ ...(draft ?? {}), [key]: v })}
-              />
-            ))}
-            <Text style={styles.help}>
-              Multipliers apply to an objective's base points. The doer always earns more than base when a goober scans.
-            </Text>
-            <ErrorText message={saveError} />
-            <Button title="Save scoring" variant="secondary" disabled={!draft} loading={saving} onPress={saveConfig} />
-          </Card>
+          {admin ? (
+            <View style={styles.row}>
+              <Button title="Categories" variant="secondary" style={styles.flex} onPress={() => router.push('/admin/categories')} />
+              <Button title="Users" variant="secondary" style={styles.flex} onPress={() => router.push('/admin/users')} />
+            </View>
+          ) : null}
+          {config ? (
+            <>
+              <SectionTitle>Scoring</SectionTitle>
+              <Card style={styles.config}>
+                {CONFIG_FIELDS.map(({ key, label }) => (
+                  <Field
+                    key={key}
+                    label={label}
+                    keyboardType="decimal-pad"
+                    value={draft?.[key] ?? String(config[key])}
+                    onChangeText={(v) => setDraft({ ...(draft ?? {}), [key]: v })}
+                  />
+                ))}
+                <Text style={styles.help}>
+                  Multipliers apply to an objective's base points. The doer always earns more than base when a goober scans.
+                </Text>
+                <ErrorText message={saveError} />
+                <Button title="Save scoring" variant="secondary" disabled={!draft} loading={saving} onPress={saveConfig} />
+              </Card>
+            </>
+          ) : null}
           <SectionTitle>All objectives ({data.objectives.length})</SectionTitle>
         </View>
       }
@@ -94,5 +111,7 @@ const styles = StyleSheet.create({
   list: { padding: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
   header: { gap: space.md, marginBottom: space.md },
   config: { gap: space.md },
+  row: { flexDirection: 'row', gap: space.md },
+  flex: { flex: 1 },
   help: { color: colors.muted, fontSize: 13 },
 });
